@@ -98,6 +98,11 @@ def _main():
                 g.add_argument("--local", type=Path)
         if name == "bollocks":
             c.add_argument(
+                "--focus",
+                action="store_true",
+                help="Check punchlines and inferences while looking for a valid pun or irony.",
+            )
+            c.add_argument(
                 "--defences",
                 type=Path,
                 help="Read proposed interpretations and plain rewrites from JSON.",
@@ -192,7 +197,12 @@ def _main():
     elif a.cmd == "bollocks":
         from .bollocks import review as meaning
 
-        out = meaning(data, judge, defences=read(a.defences) if a.defences else None)
+        out = meaning(
+            data,
+            judge,
+            defences=read(a.defences) if a.defences else None,
+            focus=a.focus,
+        )
     else:
         out = review(data)
     print(json.dumps(out, indent=2, ensure_ascii=False, allow_nan=False))

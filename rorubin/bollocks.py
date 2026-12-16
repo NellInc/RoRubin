@@ -191,14 +191,21 @@ def triage(passages, judge, *, independent=False):
     return rows
 
 
-def review(text, judge, *, defences=None, generate=None, second_judge=None):
+def review(
+    text, judge, *, defences=None, generate=None, second_judge=None, focus=False
+):
     """Optional generator receives the paragraph list and first-pass evidence."""
     require(label(text), "Empty draft")
     require(
         generate is None or defences is None, "Choose supplied or generated defences."
     )
     passages = [p.strip() for p in re.split(r"\r?\n[ \t]*\r?\n", text) if p.strip()]
-    rows = triage(passages, judge)
+    if focus:
+        from .focus import focused
+
+        rows = focused(passages, judge)
+    else:
+        rows = triage(passages, judge)
     if generate is not None:
         defences = generate(tuple(passages), deepcopy(rows))
         require(
