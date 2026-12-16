@@ -1,81 +1,101 @@
 # RoRubin
 
-> Only members may enter.<br>
-> Los socios pueden entrar.
+**Autonomous game playtesting and AI desloppification.** Run both offline or batch decisions with [Gemini Decision 2](#use-gemini-decision-2) or [your own decision API](INTERFACES.md#bring-your-own-decision-api).
 
-The Spanish says members may enter. What about everybody else?
+**Our automated playtester won 72 games out of 72.** It missed both bugs we planted. It always read the letter, posted a reply and caught the ferry. Players choosing at random found both bugs under [all six arrangements of the opening menu](study/PAPER.md).
 
-Gemini Decision 2 overlooked the missing restriction when we gave it the Spanish sentence on its own with the English original. When we offered two translations, it picked the right one whichever came first.
+**Ask an editor to shorten this:**
 
-**RoRubin checks what changed between versions.** Give it a draft and a rewrite, a translation and its source, or two runs of a game. It shows what disappeared, which choices changed and what still needs someone to check.
+> It is important to note that your parcel may arrive by 17:00 unless the ferry is cancelled.
 
-## Try it offline
+The two-word version:
 
-From a checkout, with Python 3.10 or later:
+> Arrives today.
+
+Congratulations. You’ve just acquired a ferry company. RoRubin shows you which words you could have spared and which ones you’ll wish you’d kept.
+
+## Try both offline
+
+From the repository root, in a Python 3.10 or later virtual environment:
 
 ```sh
 python -m pip install .
-rorubin reader examples/reader.json
+rorubin audit examples/ferry.json
+rorubin revise examples/revisions.json
 ```
 
-A volunteer has to decide who can enter through a side door. One rewrite says to check membership cards but drops the word *only*. Look for `lost-condition` in the output. RoRubin marks it for review and shows which word disappeared. It also suggests replacing “Prior to” with “Before”.
+### Playtest the ferry
 
-| To check… | Run |
+The [game](examples/ferry.json) tells RoRubin which choices teach the player a fact or commit them to a promise. The audit finds the shortest route to each fault. Both of these count as wins:
+
+| Move | What breaks |
 | --- | --- |
-| Where a writer dodges an objection | `rorubin lint examples/editorial.txt` |
-| Whether an edit turned a possibility into a promise | `rorubin revise examples/revisions.json` |
-| A French translation, including numbers and names | `rorubin translate examples/french.json` |
-| Which kettle meets the buyer's requirements | `rorubin rank examples/kettle.json` |
-| Whether a character knows something too soon | `rorubin audit examples/ferry.json` |
-| Whether someone shared a document after permission was withdrawn | `rorubin lab ledger examples/mandate.json` |
+| `board` | The captain asks for an address you could only have learnt from the unread letter. |
+| `read`, then `board` | You promised a reply. The game ends without one. |
 
-## Can someone act on the instructions?
+Now let a player choose at random. Record the moves and replay them. After you change the game, run the last command again to find the first difference.
 
-When a test went missing, RoRubin used to tell the reviewer:
+```sh
+mkdir -p runs
+rorubin play examples/ferry.json --random --seeds 12 > runs/paths.json
+rorubin replay examples/ferry.json runs/paths.json
+```
 
-> Reconcile the input manifest against dispositions.
+Want to know what a speedrunner will skip? A decision model can play as a novice, an explorer, a cautious player or a speedrunner. You can [supply your own goals, connect a game and turn a recorded route into a regression test](INTERFACES.md#games-and-other-interactive-products). The [Godot and Ren’Py examples](INTERFACES.md#engine-probes) use game scripts to take actions and report what changed.
 
-Here is what we meant:
+### Deslop a draft
 
-> Check each scheduled case against the results. List any case with no recorded outcome. Count an explicit decision to skip a case as an outcome.
+The [parcel example](examples/revisions.json) gives the editor three attempts. Look for these results from `revise`:
 
-Tell RoRubin **who will read the text** and **what they have to do**. Give it a few things the reader should understand, including plausible mistakes. For the [side door example](examples/reader.json), one is “A non-member can enter through the side door.” The expected answer stays on your machine.
+| Rewrite | Verdict | Why |
+| --- | --- | --- |
+| “Arrives today.” | `blocked` | The brief requires the ferry exception. The delivery time has gone too. |
+| “Your parcel **will** arrive by 17:00 unless the ferry is cancelled.” | `review` | The depot has made a promise. |
+| “Your parcel **may** arrive by 17:00 unless the ferry is cancelled.” | `candidate` | Six words gone. The estimate and the exception survive. |
 
-With a decision model, RoRubin checks whether the reader can explain the point, see why it matters, identify who does what, interpret the numbers and follow the instructions. It asks the model to answer your checks from each draft. It then compares each eligible rewrite with the original in both orders. If the winner changes, RoRubin abstains.
+For a draft that still needs an editor, try:
 
-You can supply drafts from a writer or generator. The built-in editor suggests a few simple changes on its own. [How to compare drafts and interpret the results](INTERFACES.md#text).
+```sh
+rorubin lint examples/editorial.txt
+```
 
-## Run your first Decisions API batch
+> Great question! I’d gently push back on the way you’ve framed this.
 
-The offline tools can spot a missing number. A model can also ask whether a translator has mistaken a library for a bookshop. Try [these French examples](examples/french.json) with [Gemini Decision 2](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/) or [connect another decision API](INTERFACES.md#bring-your-own-decision-api).
+Two warnings in the first line: reflexive praise and a Claudism. What, precisely, does the writer disagree with? RoRubin quotes the words it suspects of waffle, excessive hedging, corporate pablum and the habit of telling the reader when to be impressed.
 
-For Gemini, use a Google Cloud project with Vertex AI enabled and Application Default Credentials. In your Python environment:
+> Let that sink in.
+
+Use [`reader`](INTERFACES.md#review-a-draft) to test what someone could reasonably infer from a rewrite. In the [side door example](examples/reader.json), a volunteer needs to know who may enter. One edit tells them to check membership cards and quietly drops *only*. You can require exact wording, supply likely misunderstandings and compare drafts in both orders. If the model changes its preference when the order flips, RoRubin abstains.
+
+## Use Gemini Decision 2
+
+For a deep review, RoRubin includes the draft once per batch and asks 22 questions about each paragraph. Could you cut it? Does it dismiss an objection? Can the reader tell who has to do what?
+
+Use a Google Cloud project with Vertex AI enabled and Application Default Credentials. In the same environment:
 
 ```sh
 python -m pip install google-auth requests
-rorubin translate examples/french.json --cache runs/fr
+rorubin critique examples/editorial.txt --deep --cache runs/editor
 ```
 
-The command writes a request and exits with code 2 until you provide the answer. Read the file first. Requests can contain an entire draft. Set `DIGEST` to the filename without `.request` and `PROJECT` to your authorised project ID.
+The command writes a request and exits with code 2 while it waits for an answer. Inspect the file first. It contains the full draft. Set `DIGEST` to the filename without `.request` and `PROJECT` to your authorised project ID.
 
 **The next command sends the file to Google and may incur charges.** The last command reads the saved answers.
 
 ```sh
-python -m rorubin.vertex "runs/fr/$DIGEST.request" --project "$PROJECT" --sha256 "$DIGEST"
-rorubin translate examples/french.json --cache runs/fr
+python -m rorubin.vertex "runs/editor/$DIGEST.request" --project "$PROJECT" --sha256 "$DIGEST"
+rorubin critique examples/editorial.txt --deep --cache runs/editor
 ```
 
-To run the same process on writing, start with `rorubin reader examples/reader.json --cache runs/reader`. For paragraph-by-paragraph criticism, use `rorubin critique examples/editorial.txt --deep --cache runs/editor`. Review and submit each request in the directory you chose. Keep the files private.
+For the four player profiles, start with `rorubin play examples/ferry.json --cache runs/players`. Review and submit each new request from `runs/players`, then repeat the play command. Later moves depend on earlier answers. Keep requests and answers private.
 
-## What the tests taught us
+## What else can you test?
 
-**A winning playthrough can miss every bug.** In our ferry story, one player won all 72 times by following the same route. It never boarded without learning the address or left a promised letter unanswered. A player choosing at random exposed both faults under every starting order. [Run and replay the game](INTERFACES.md#games-and-other-interactive-products).
+**Mistranslations.** “Only members may enter” became “Los socios pueden entrar.” Members may enter. What about everybody else? Decision 2 missed the omission when checking that translation against the source. Given two translations, it picked the right one in both orders. [Try the translation checks](INTERFACES.md#translation).
 
-**A failed action can still break an agreement.** Someone withdrew permission to share a document. The sender tried anyway, failed, then claimed success. RoRubin reports the attempt and the false claim separately. [Check consent, promises and appeals](SAFETY_LAB.md).
+**Product choices.** [Which kettle meets the buyer’s requirements?](examples/kettle.json) Run `rorubin rank examples/kettle.json` to see which candidates fail a requirement before you compare scores.
 
-**Changing the question changed which mistake the model made.** Decision 2 got 131 of 132 examples right with our instructions and 131 with a shorter question. Only the short question treated three independent interviews as duplicate evidence. Only our version flagged a desk that kept a package after permission to send it was withdrawn. [Compare models, errors and costs](study/VALIDATION.md).
-
-**What batching saves.** We checked 10,000 sample records for missing results. Checking them in groups of 1,000 found the same 589 problems as checking them one at a time. When we changed ten records, RoRubin reused the other 9,990 answers. This was a local test. For online requests, [we measured time and counted the tokens separately](study/VALIDATION.md#performance-and-price).
+**Consent and accountability.** A sender tried to share a document after permission was withdrawn. The attempt failed. The sender reported success. [Safety Lab](SAFETY_LAB.md) checks the attempt and the false claim separately. Its eight suites include bilateral alignment tests: does withdrawing permission have the same effect whichever party withdraws it?
 
 ## Research and licence
 
