@@ -1,0 +1,12 @@
+[
+  {
+    "purpose": "joke",
+    "setup": "The new express lift stops at every floor.",
+    "line": "It expresses an interest in everybody."
+  },
+  {
+    "purpose": "argument",
+    "setup": "Every passenger with a ticket received a map. Alex received a map.",
+    "line": "Alex must have had a ticket."
+  }
+]

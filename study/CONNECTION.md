@@ -1,0 +1,9 @@
+# Does the punchline fit this particular setup?
+
+The first focused trial missed 20 of 30 deliberately misplaced punchlines. The next question is whether it helps to mark the intended role of the last line. This follow-up was designed after seeing those errors. Its [80 new pairs](connection-pairs.json) do not enter the first trial.
+
+**Before inference.** Hold the ending fixed and change the setup. In each triple the first setup is meant to fail, the second to work. The third field is the common line. Forty endings are jokes, forty are conclusions presented as following from the supplied facts. Labels are the author's intended readings, generated with the same assistant that wrote the code. The argument test asks whether a claim follows, not whether it happens to be true. A change in the setup can leave a second possible joke; keep the original label even in a dispute.
+
+**Arms.** Give raw Gemini Decision 2 and RoRubin the same purpose, setup, ending and shared instruction. Raw asks a single purpose-specific question. RoRubin asks about the gap, positive evidence of fit, and the need for repair or existence of a counterexample. Count the median of gap, one minus fit, and repair as a warning at 0.50 or above. Raw also uses 0.50. As a secondary comparison, run the unmarked focused check on the joined sentences. No arm sees its partner or the correct label. Rotate order over eight groups of 20 passages per method. Use the first complete response, allowing a retry only for transport errors.
+
+**Primary result.** Difference in percentage correct for RoRubin's three questions versus the single role-specific question. Use the same paired interval as the first trial. Count uncertain decisions as unflagged, report their number, and show faults found, false alarms, both readings correct, questions, tokens and elapsed submission time per method. Keep the two experiments separate. Freeze the panel and code in Git before collection.

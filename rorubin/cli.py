@@ -97,10 +97,16 @@ def _main():
             if name == "play":
                 g.add_argument("--local", type=Path)
         if name == "bollocks":
-            c.add_argument(
+            mode = c.add_mutually_exclusive_group()
+            mode.add_argument(
                 "--focus",
                 action="store_true",
                 help="Check punchlines and inferences while looking for a valid pun or irony.",
+            )
+            mode.add_argument(
+                "--lines",
+                action="store_true",
+                help="Read JSON items with purpose, setup and line. See examples/lines.json.",
             )
             c.add_argument(
                 "--defences",
@@ -123,6 +129,8 @@ def _main():
     a = p.parse_args()
     if a.cmd == "lab":
         return lab_cli.dispatch(a)
+    if a.cmd == "bollocks" and a.lines and a.defences:
+        p.error("--defences takes numbered paragraphs; omit it for --lines.")
     judge = None
     limits = {
         k: v
@@ -194,6 +202,10 @@ def _main():
         out = accessible(data)
     elif a.cmd == "critique":
         out = critique(data, judge, deep=a.deep)
+    elif a.cmd == "bollocks" and a.lines:
+        from .connection import audit_lines
+
+        out = audit_lines(json.loads(data), judge)
     elif a.cmd == "bollocks":
         from .bollocks import review as meaning
 

@@ -85,7 +85,7 @@ def evaluate(send):
     return rows
 
 
-def replay(records):
+def replay(records, experiment=evaluate):
     stream = iter(records)
 
     def score(arm, body):
@@ -106,7 +106,7 @@ def replay(records):
         r["_arm"] = arm
         return {f"q{i}": {"noul": v} for i, v in enumerate(r["values"])}
 
-    rows = evaluate(score)
+    rows = experiment(score)
     require(next(stream, None) is None, "Extra answers")
     return rows
 
