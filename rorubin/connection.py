@@ -24,9 +24,15 @@ SUPPORT = {
     "joke": "Is there a recognisable way to explain why this answer belongs with this question? Look for a double use of a word, a sound-alike, an old idiom or a trait shared by both things. Allow weak or dated humour. Reject an answer that fits only one side of the comparison.",
 }
 LIMITS = {"argument": 0.20, "joke": 0.50}
+DIRECT_FIT = {
+    "argument": "Does this evidence support this claim?",
+    "joke": "Does this punchline make sense given this setup?",
+}
 
 
-def audit_lines(items, judge, *, grounded=False):
+def audit_lines(items, judge, *, grounded=False, direct_fit=False):
+    require(not (grounded and direct_fit), "Choose one way to assess fit.")
+    questions = DIRECT_FIT if direct_fit else SUPPORT
     require(isinstance(items, list) and items, "Supply a list of setups and endings.")
     prompts = []
     for item in items:
@@ -37,8 +43,8 @@ def audit_lines(items, judge, *, grounded=False):
             and item["purpose"] in CHECKS,
             "Each item needs a setup, a line and a purpose (joke or argument).",
         )
-        if grounded:
-            prompts.append(SUPPORT[item["purpose"]] + " " + encode(item).decode())
+        if grounded or direct_fit:
+            prompts.append(questions[item["purpose"]] + " " + encode(item).decode())
             continue
         prompts.extend(
             q + " " + encode(item).decode() for q in CHECKS[item["purpose"]].values()
@@ -46,21 +52,22 @@ def audit_lines(items, judge, *, grounded=False):
     values = iter(resolve(prompts, BRIEF, judge))
     out = []
     for i, item in enumerate(items, 1):
-        if grounded:
+        if grounded or direct_fit:
             kind = item["purpose"]
             fit = next(values)
+            threshold = 0.5 if direct_fit else LIMITS[kind]
             out.append(
                 dict(
                     item=i,
                     evidence=item,
                     fit=fit,
-                    threshold=LIMITS[kind],
+                    threshold=threshold,
                     status="review"
-                    if fit < LIMITS[kind]
+                    if fit < threshold
                     else "uncertain"
                     if fit < 0.5
                     else "no-signal",
-                    question=SUPPORT[kind],
+                    question=questions[kind],
                 )
             )
             continue

@@ -134,11 +134,6 @@ def selection(rows):
     )
 
 
-def replay_sources(folder, records):
-    rows = material(folder, False)
-    return replay(records, lambda send: evaluate(rows, send))
-
-
 def load(name):
     return [
         json.loads(s) for s in (ROOT / name).read_text(encoding="utf8").splitlines()
@@ -172,4 +167,151 @@ def metrics(rows, records):
         )
     )
     report["ballot"] = [r["key"] for r in selection(rows)]
+    ratings = "NNNNNNNY"
+    report["reader"] = dict(ratings=ratings, agreements=agreement(rows, ratings))
     return report
+
+
+PINS = {
+    "field-development.jsonl": "267224b3417604715ab2d54e73c19011f6747efc632963f30b54e0b620fff819",
+    "field-observations.jsonl": "5f48aa746e195352750fa852e36c32440f5c33cdf8d851ddbb23bc7f2679fdc4",
+    "field-scores.jsonl": "3aac43dff88f29b9bc4397b360473eb91aa43ed5d8ee8500553cb43a2d7787b2",
+}
+
+
+def verify_sources(folder, records, scores):
+    requests = []
+
+    def run(send):
+        def checked(arm, body):
+            requests.append((arm, body))
+            return send(arm, body)
+
+        return evaluate(material(folder, False), checked)
+
+    require(replay(records, run) == scores, "Responses do not match source texts")
+
+    def direct(send):
+        statuses = []
+        for group in batches(material(folder, False)):
+            results = audit_lines(
+                [r["item"] for r in group],
+                lambda b: send("positive", b),
+                direct_fit=True,
+            )
+            statuses.extend(r["status"] == "review" for r in results)
+        return statuses
+
+    require(
+        replay([r for r in records if r["_arm"] == "positive"], direct)
+        == [decision(r, "positive") for r in scores],
+        "Direct mode differs from raw requests or decisions",
+    )
+    require(
+        fingerprint(requests)
+        == "d19f82f5e657fcdb4529e7c2e473c73dd1a8f0d9ccadda7f61a6cd909b361577",
+        "Frozen requests changed",
+    )
+    original = material(folder, True)
+    require(
+        {fingerprint(r["item"]) for r in original}
+        == {r["sha256"] for r in load("field-development.jsonl")},
+        "Changed development inputs",
+    )
+
+    def sentences(rows):
+        return {r["item"][k] for r in rows for k in ("setup", "line")}
+
+    require(
+        sentences(original).isdisjoint(sentences(material(folder, False))),
+        "Shared input",
+    )
+
+
+def ballot(folder, scores):
+    texts = {fingerprint(r["item"]): r["item"] for r in material(folder, False)}
+    sheet = [
+        "# Does the answer fit?",
+        "For each riddle, can you see a specific connection that makes the answer work? Allow old idioms, wordplay and groaners. You needn’t find it funny.",
+        "**Y** = I see it. **N** = I see no connection. **U** = unclear.",
+    ]
+    for letter, r in zip("ABCDEFGH", selection(scores), strict=True):
+        x = texts[r["sha256"]]
+        sheet.extend([f"**{letter}. {x['setup']}**", x["line"]])
+    return "\n\n".join(sheet)
+
+
+def agreement(scores, ratings):
+    require(
+        len(ratings) == 8 and set(ratings) <= set("YNU"), "Use eight Y/N/U ratings."
+    )
+    pairs = [
+        (r, c == "N")
+        for r, c in zip(selection(scores), ratings, strict=True)
+        if c != "U"
+    ]
+    return dict(
+        definite=len(pairs),
+        unclear=ratings.count("U"),
+        book=sum((r["tag"] == "swap") == fault for r, fault in pairs),
+        **{
+            arm: sum(decision(r, arm) == fault for r, fault in pairs)
+            for arm in (*ARMS, "matched")
+        },
+    )
+
+
+def main():
+    import argparse
+
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument(
+        "--sources",
+        type=Path,
+        help="Directory with the two pinned files; needs DuckDB.",
+    )
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true")
+    mode.add_argument(
+        "--ballot",
+        action="store_true",
+        help="Print the blind reading sheet. Requires --sources.",
+    )
+    mode.add_argument(
+        "--ratings", help="Count agreements with eight Y/N/U judgements, A through H."
+    )
+    args = p.parse_args()
+    for name, pin in PINS.items():
+        require(
+            sha256((ROOT / name).read_bytes()).hexdigest() == pin,
+            "Changed data: " + name,
+        )
+    scores = load("field-scores.jsonl")
+    records = load("field-observations.jsonl")
+    if args.sources:
+        verify_sources(args.sources, records, scores)
+        print(
+            "Verified original inputs, split, batch digests and response mapping.",
+            file=sys.stderr,
+        )
+    if args.ballot:
+        if not args.sources:
+            p.error("--ballot needs --sources")
+        print(ballot(args.sources, scores))
+        return
+    if args.ratings is not None:
+        print(json.dumps(agreement(scores, args.ratings.strip().upper()), indent=2))
+        return
+    report = metrics(scores, records)
+    if args.check:
+        require(
+            report == json.loads((ROOT / "field-results.json").read_text()),
+            "Field results changed",
+        )
+        print("Verified published field scores, selection, intervals and usage.")
+    else:
+        print(json.dumps(report, indent=2))
+
+
+if __name__ == "__main__":
+    main()

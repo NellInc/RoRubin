@@ -74,6 +74,16 @@ Run `rorubin bollocks examples/lines.json --lines --cache runs/lines`. The [inpu
 
 The report quotes each item and the three questions. High `gap` and `repair` scores count against the line. High `fit` counts in its favour. The median of gap, 1 minus fit, and repair sets the status: `review` at 0.50, `uncertain` from 0.35 up to 0.50, otherwise `no-signal`. When `split` is true, inspect the dissenting answer. All three come from the same model. These scores do not measure how funny a joke is. Use `--defences` only with paragraph input.
 
+#### Check a citation or a riddle
+
+Start with `rorubin bollocks examples/lines.json --direct-fit --cache runs/direct`. This reproduces the positive raw question from the [external comparison](study/PAPER.md#when-the-answer-is-in-the-book). It asks whether the evidence supports the claim or whether the punchline makes sense. Scores below 0.50 trigger review. In Python use `audit_lines(items, judge, direct_fit=True)`.
+
+Run `rorubin bollocks examples/sources.json --grounded --cache runs/sources`. Use the same input fields as `--lines`. In Python call `audit_lines(items, judge, grounded=True)`. This mode asks one question per distinct item.
+
+For `argument`, put the source passage in `setup` and the claim in `line`. A source can lend support without proving every detail. A fit score below 0.20 triggers review. From 0.20 to below 0.50 the result is uncertain. At 0.50 or above the check raises no objection. It cannot tell you whether a source is trustworthy. Keep `--lines` for conclusions that must follow.
+
+For `joke`, put the riddle in `setup` and the answer in `line`. The question allows puns, shared traits and old idioms. Fit below 0.50 triggers review. We chose these cutoffs using [development examples](study/FIELD.md) with Gemini Decision 2. Scores are provider-specific; test the cutoffs again when you change models.
+
 #### Run the original eight checks
 
 Run `rorubin bollocks draft.txt --cache runs/meaning`. This remains the default for existing scripts.

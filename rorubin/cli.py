@@ -62,7 +62,7 @@ def _main():
         c.add_argument(
             "source",
             type=Path,
-            help="UTF-8 draft, or a JSON list for --lines or --grounded"
+            help="UTF-8 draft, or a JSON list for --lines, --direct-fit or --grounded"
             if name == "bollocks"
             else "UTF-8 text file"
             if name in ("lint", "critique")
@@ -106,6 +106,11 @@ def _main():
                 help="Check punchlines and inferences while looking for a valid pun or irony.",
             )
             mode.add_argument(
+                "--direct-fit",
+                action="store_true",
+                help="Ask one direct question about the link between setup and line. Same JSON as --lines.",
+            )
+            mode.add_argument(
                 "--grounded",
                 action="store_true",
                 help="Check evidence for a claim or wordplay in a riddle using one question per item. Same JSON as --lines.",
@@ -136,9 +141,9 @@ def _main():
     a = p.parse_args()
     if a.cmd == "lab":
         return lab_cli.dispatch(a)
-    if a.cmd == "bollocks" and (a.lines or a.grounded) and a.defences:
+    if a.cmd == "bollocks" and (a.lines or a.grounded or a.direct_fit) and a.defences:
         p.error(
-            "--defences takes numbered paragraphs; omit it for --lines or --grounded."
+            "--defences takes numbered paragraphs; omit it for --lines, --grounded or --direct-fit."
         )
     judge = None
     limits = {
@@ -211,10 +216,12 @@ def _main():
         out = accessible(data)
     elif a.cmd == "critique":
         out = critique(data, judge, deep=a.deep)
-    elif a.cmd == "bollocks" and (a.lines or a.grounded):
+    elif a.cmd == "bollocks" and (a.lines or a.grounded or a.direct_fit):
         from .connection import audit_lines
 
-        out = audit_lines(json.loads(data), judge, grounded=a.grounded)
+        out = audit_lines(
+            json.loads(data), judge, grounded=a.grounded, direct_fit=a.direct_fit
+        )
     elif a.cmd == "bollocks":
         from .bollocks import review as meaning
 

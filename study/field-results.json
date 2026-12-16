@@ -1,0 +1,199 @@
+{
+  "claims": {
+    "raw": {
+      "flagged": {
+        "NOT_ENOUGH_INFO": 79,
+        "SUPPORTS": 153,
+        "REFUTES": 79
+      },
+      "correct": 165
+    },
+    "positive": {
+      "flagged": {
+        "NOT_ENOUGH_INFO": 72,
+        "SUPPORTS": 85,
+        "REFUTES": 78
+      },
+      "correct": 225
+    },
+    "lines": {
+      "flagged": {
+        "NOT_ENOUGH_INFO": 77,
+        "SUPPORTS": 139,
+        "REFUTES": 78
+      },
+      "correct": 176
+    },
+    "grounded": {
+      "flagged": {
+        "NOT_ENOUGH_INFO": 54,
+        "SUPPORTS": 31,
+        "REFUTES": 59
+      },
+      "correct": 242
+    },
+    "matched": {
+      "flagged": {
+        "NOT_ENOUGH_INFO": 59,
+        "SUPPORTS": 31,
+        "REFUTES": 60
+      },
+      "correct": 248
+    },
+    "grounded_minus_pp": {
+      "raw": [
+        24.06,
+        16.56,
+        31.56
+      ],
+      "positive": [
+        5.31,
+        -0.62,
+        10.94
+      ],
+      "lines": [
+        20.62,
+        13.44,
+        27.81
+      ],
+      "matched": [
+        -1.88,
+        -4.06,
+        0.31
+      ]
+    }
+  },
+  "riddles": {
+    "raw": {
+      "flagged": {
+        "swap": 79,
+        "print": 16
+      },
+      "correct": 143
+    },
+    "positive": {
+      "flagged": {
+        "swap": 79,
+        "print": 11
+      },
+      "correct": 148
+    },
+    "lines": {
+      "flagged": {
+        "swap": 78,
+        "print": 17
+      },
+      "correct": 141
+    },
+    "grounded": {
+      "flagged": {
+        "swap": 76,
+        "print": 9
+      },
+      "correct": 147
+    },
+    "matched": {
+      "flagged": {
+        "swap": 79,
+        "print": 15
+      },
+      "correct": 144
+    },
+    "grounded_minus_pp": {
+      "raw": [
+        2.5,
+        -1.25,
+        6.25
+      ],
+      "positive": [
+        -0.62,
+        -3.75,
+        2.5
+      ],
+      "lines": [
+        3.75,
+        0.0,
+        8.12
+      ],
+      "matched": [
+        1.88,
+        -1.88,
+        5.62
+      ]
+    }
+  },
+  "usage": {
+    "raw": {
+      "tokens": 50772,
+      "seconds": 5.09337,
+      "questions": 480
+    },
+    "positive": {
+      "tokens": 49012,
+      "seconds": 5.73999,
+      "questions": 480
+    },
+    "lines": {
+      "tokens": 171932,
+      "seconds": 6.52434,
+      "questions": 1440
+    },
+    "grounded": {
+      "tokens": 56692,
+      "seconds": 5.55343,
+      "questions": 480
+    }
+  },
+  "uncertain": {
+    "SUPPORTS": 54,
+    "REFUTES": 18,
+    "NOT_ENOUGH_INFO": 19
+  },
+  "ballot": [
+    [
+      1007,
+      120
+    ],
+    [
+      684,
+      684
+    ],
+    [
+      727,
+      727
+    ],
+    [
+      577,
+      830
+    ],
+    [
+      892,
+      308
+    ],
+    [
+      311,
+      311
+    ],
+    [
+      851,
+      189
+    ],
+    [
+      10,
+      10
+    ]
+  ],
+  "reader": {
+    "ratings": "NNNNNNNY",
+    "agreements": {
+      "definite": 8,
+      "unclear": 0,
+      "book": 5,
+      "raw": 6,
+      "positive": 6,
+      "lines": 5,
+      "grounded": 3,
+      "matched": 6
+    }
+  }
+}

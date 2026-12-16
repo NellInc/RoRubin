@@ -1,0 +1,12 @@
+[
+  {
+    "purpose": "argument",
+    "setup": "The library counted 400 visits in June and 600 in July. It began opening on Sundays in July.",
+    "line": "Visits rose by half in July."
+  },
+  {
+    "purpose": "argument",
+    "setup": "The library counted 400 visits in June and 600 in July. It began opening on Sundays in July.",
+    "line": "Sunday opening accounts for all 200 extra visits."
+  }
+]

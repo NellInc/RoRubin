@@ -73,7 +73,9 @@ Try `rorubin bollocks examples/bollocks.txt --focus --cache runs/meaning` with t
 
 For a single disputed line, give RoRubin the setup. “I asked if he could bring it down here” makes rather more sense when the waiter says the soup is **on the house** than when he says it’s **hot**.
 
-Run `rorubin bollocks examples/lines.json --lines --cache runs/lines` to check a punchline and a conclusion. On a [fresh test](study/PAPER.md#does-the-punchline-fit), this mode caught 36 of 40 misplaced punchlines and objected to six we meant to keep. [Choose a review mode](INTERFACES.md#the-bllocks-test).
+Try `rorubin bollocks examples/lines.json --direct-fit --cache runs/direct`. The question is simple: does this punchline make sense given this setup? It caught 79 of 80 swapped answers in [a book of riddles](study/PAPER.md#when-the-answer-is-in-the-book). It also objected to 11 answers the author printed. [Choose a review mode](INTERFACES.md#the-bllocks-test).
+
+Does a citation support the claim beside it? Try `rorubin bollocks examples/sources.json --grounded --cache runs/sources`. In [320 comparisons with human readers](study/PAPER.md#does-the-source-support-the-claim), this check raised 31 false alarms against 139 for the strict logic check. It also missed 47 unsupported claims. Read the source before you publish.
 
 Use [`reader`](INTERFACES.md#review-a-draft) to test what someone could reasonably infer from a rewrite. In the [side door example](examples/reader.json), a volunteer needs to know who may enter. One edit tells them to check membership cards and quietly drops *only*. You can require exact wording, supply likely misunderstandings and compare drafts in both orders. If the model changes its preference when the order flips, RoRubin abstains.
 

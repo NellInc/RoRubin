@@ -2,7 +2,7 @@
 
 ## What a winning playthrough, a shorter sentence and a high score can hide
 
-**RoRubin technical report 01 · December 2026 · Working paper · Revision 6**
+**RoRubin technical report 01 · December 2026 · Working paper · Revision 7**
 
 Copyright © 2026 Nell Watson. All rights reserved.
 
@@ -17,6 +17,8 @@ A model can also recognise the better of two translations yet miss the same erro
 We tested 33 questions about reliability and consent. A short prompt and a longer set of instructions each produced 131 correct answers on 132 cases. They failed on different cases. Of those 132 cases, 92 still needed someone to check the evidence or resolve a warning.
 
 In a test of writing, asking eight questions instead of one caught six more faulty passages at the price of 24 additional false alarms. We then tested a more selective review on 240 fresh passages. It caught 89 of 120 faults with one false alarm. A direct question caught 87 with four false alarms. In a follow-up, we marked the punchline and asked how it related to the setup. Three questions caught 36 of 40 misplaced punchlines, one question caught 33, and each approach raised six false alarms. All these experiments used synthetic examples.
+
+We then compared the software with human judgements of 320 real claim and citation pairs. The new check agreed with the readers 242 times. Asking Gemini Decision 2 one short question and adjusting the cutoff on separate examples gave 248 agreements. On historical riddles the new check recovered 147 of 160 pairings and swaps, one fewer than the best direct question.
 
 ### 1. Question
 
@@ -225,6 +227,48 @@ One false alarm illustrates why we show the dissenting answer. “The post offic
 
 **Scope.** The same generative assistant developed the questions, wrote the examples and assigned the intended answers. Some purportedly bad jokes have other readings. No independent readers settled those disputes. We counted uncertain results as unflagged, including four faults among seven uncertain passages in the first focused trial and one among seven for the three questions in the second. For each interval we resampled whole pairs 10,000 times. Timings sum serial submissions, ten requests per method in the first trial and eight in the second. They exclude authentication, preparation and development runs.
 
+### Does the source support the claim?
+
+A library counts 400 visits in June and 600 in July. It started opening on Sundays in July. The figures support a rise of 50%. They leave open how many extra visits came from Sunday opening. An editor needs to know which of those claims the writer made.
+
+For this test we used public claims and Wikipedia sentences from [Diggelmann and colleagues' CLIMATE-FEVER study](https://www.sustainablefinance.uzh.ch/en/research/climate-fever.html). At least two readers had labelled each selected sentence before this project began. All the recorded votes on each selected sentence agreed. In 160 cases the readers judged that the sentence supported the claim. In another 80 they thought it contradicted the claim. In the remaining 80 they found too little information. We asked the software to flag the latter two groups.
+
+The published votes supply an external reference. We ran the analysis ourselves. We selected a balanced sample with unanimous votes and used a separate 80 claims for development. The [protocol](FIELD.md), thresholds, input selection, method order and request digest were fixed in commit `f6b6d1d` before we submitted the test passages. No sentence in development appeared verbatim in the test set. We cannot rule out exposure during model training.
+
+| Gemini Decision 2 method | Contradictions flagged / 80 | Insufficient citations flagged / 80 | Supported claims flagged / 160 | Correct / 320 |
+| --- | ---: | ---: | ---: | ---: |
+| Raw: does the conclusion go too far? | 79 | 79 | 153 | 165 |
+| Raw: does the evidence support the claim? | 78 | 72 | 85 | 225 |
+| Same raw answers, lower warning threshold | 60 | 59 | 31 | 248 |
+| RoRubin 0.6, strict logic | 78 | 77 | 139 | 176 |
+| RoRubin 0.7, grounded | 59 | 54 | 31 | 242 |
+
+The strict logic check objected to 139 of the 160 citations that the readers accepted. The new check asks the shortest question we tried about support: “Does this evidence support this claim?” It reserves a warning for scores below 0.20. This cut 108 false alarms compared with strict logic. It also let another 42 unsupported claims through without a warning. Of the 91 claims marked uncertain, 37 lacked support according to the readers. Checking those 91 as well would recover 37 misses at the price of 54 more false alarms.
+
+Compared with the positive raw question at 0.50, the gain was 5.31 percentage points (paired 95% interval: −0.62 to 10.94). Simply applying the same 0.20 cutoff to the raw answers gave the best observed result. That version beat RoRubin by six cases. The claim questions were identical, while the riddle questions in the same requests differed. Twelve claim decisions changed across those submissions. This design cannot separate effects of neighbouring questions from run-to-run variation. The lower cutoff explains most of the change in warning volume. Readers who want to catch every questionable citation should inspect the uncertain group too.
+
+### When the answer is in the book
+
+We took 80 comparisons from Dean Rivers' [Conundrums, Riddles and Puzzles](https://www.gutenberg.org/ebooks/52598). In each block of two riddles we tried both printed answers with both questions, in separate batches. The resulting 160 readings test whether a judge can recognise the original pairing. The 80 swaps are artificial errors. The printed answer can be obscure and a swap can work by accident. We chose questions and thresholds on 16 other riddles and their swaps.
+
+| Method | Swaps flagged / 80 | Printed answers flagged / 80 | Correct by the book / 160 |
+| --- | ---: | ---: | ---: |
+| Raw: does the joke fail? | 79 | 16 | 143 |
+| Raw: does the punchline make sense? | 79 | 11 | 148 |
+| Same positive raw answers, development cutoff | 79 | 15 | 144 |
+| RoRubin 0.6, three questions | 78 | 17 | 141 |
+| RoRubin 0.7, grounded | 76 | 9 | 147 |
+
+The new question asks the judge to look for a shared trait, an idiom, a pun or a sound-alike. Comparing RoRubin versions, it spared eight more printed answers while missing two additional swaps. The simple positive raw question got one more reading right than the new check (RoRubin minus raw: −0.62 percentage points, paired 95% interval: −3.75 to 2.50). Neither experiment establishes an advantage over a well-chosen single question.
+
+**Blind reading.** A reader associated with the project saw eight riddles without the model scores, verdicts or original pairings. Could the reader see a specific connection between question and answer, even if the joke was poor? The reader confirmed the anonymous ratings `NNNNNNNY` in order. The [selection rule](FIELD.md#human-check) yielded seven disagreements between the grounded check and the positive raw question, plus one agreement.
+
+The reader recognised the connection in one of four printed answers and rejected all four swaps. Each raw question agreed with the reader six times, the three-question check five times and the grounded check three times. Grounded alone among these methods accepted the one answer the reader accepted. It also accepted five that the reader rejected. A question that encourages the judge to hunt for puns can be too forgiving. One reader on a deliberately difficult selection cannot tell us how often that will happen in ordinary editing.
+
+We kept the original results and thresholds. After scoring, we exposed the positive raw question as `--direct-fit` in RoRubin. Offline replay verified that this option produced identical requests and decisions on all 480 items. It gives an editor a way to use the simpler comparison directly.
+
+**Measurement.** We resampled whole claims or whole four-reading blocks 10,000 times. Per method, 16 requests covered 480 items. The three-question check used 171,932 input tokens, the grounded check 56,692 and positive raw 49,012. Summed submission times were 6.52, 5.55 and 5.74 seconds respectively, excluding development and authentication. These are single runs. The tuned raw comparisons reuse the original answers.
+
 ### 7. Implications and limitations
 
 **An error in our own documentation.** We used to introduce the batching experiment this way:
@@ -247,6 +291,8 @@ Count the different faults reproduced in each game and how often the preferred e
 
 ### Reproduction
 
+Run `python -m study.field --check` to recompute the [external comparison](field-results.json) from [item scores](field-scores.jsonl) and [batch records](field-observations.jsonl). To verify every request and its mapping to the original texts, follow the [source instructions](FIELD.md) and add `--sources DIRECTORY` in a study environment with DuckDB 1.4.4. Both checks run offline.
+
 Run `python -m study.focus --check` and `python -m study.connection --check` for the two follow-ups. The [first results](focus-results.json) and [second results](connection-results.json) include errors by task and provider usage. The [first responses](focus-observations.jsonl) and [second responses](connection-observations.jsonl) preserve scores in request order with the digest of each request.
 
 Run `python -m study.meaning --check` to reconstruct the 24 requests, verify the saved answers and reproduce the [results](meaning-results.json). The [paired passages](meaning-pairs.json) and [recorded scores](meaning-observations.jsonl) are public. Replay uses no network.
@@ -255,7 +301,7 @@ Run `python -m study.transfer --check` to verify the transfer panel and `python 
 
 Run `python -m study.safety --check` for the eight exercises and `python -m study.safety --timing` for local timings. The source is `study/safety.py`; `study/safety-results.json` retains the answer digests and measurements. The experiments use the original questions in `study/catalog-v1.json`. The software now ships with revised wording in `rorubin/catalog.json`. The ledger, appeal and paired design are public synthetic examples. No private integration data enter the tables.
 
-From the repository root, run `python -m study.run` to generate the tables and `python -m study.run --check` to compare with the recorded observations. Inputs: `study/pairs.json`, `study/preservation.json`, `examples/ferry.json` and `examples/local.json`. The results file includes input fingerprints. Python 3.12 is the reference runtime. All inputs are synthetic.
+From the repository root, run `python -m study.run` to generate the tables and `python -m study.run --check` to compare with the recorded observations. Inputs: `study/pairs.json`, `study/preservation.json`, `examples/ferry.json` and `examples/local.json`. The results file includes input fingerprints. Python 3.12 is the reference runtime. The inputs to that first experiment are synthetic.
 
 Run `python -m study.score --check` to reconstruct the request digests and rescore the retained answers in `study/observations.json` against `study/cloud-results.json`. The additional examples are in `study/translations.json`. To inspect the exact request bodies, run `python -m study.cloud runs/requests` and then `python -m study.keyed runs/requests`. These commands perform no network calls. The requests use the Vertex global decisions (v1beta1) and generateContent (v1) interfaces respectively. Digests identify inputs; they cannot authenticate model outputs or guarantee identical reruns.
 

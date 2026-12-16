@@ -23,4 +23,5 @@ jobs:
       - run: python -m study.meaning --check
       - run: python -m study.focus --check
       - run: python -m study.connection --check
+      - run: python -m study.field --check
       - run: python -m study.self_review --check
