@@ -1,14 +1,46 @@
 # RoRubin
 
-**Which word can you afford to lose?**
+**RoRubin pairs generative AI with [Gemini Decision 2](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/) through the Gemini Decisions API.** Give a generator a brief and ask for alternatives. Give RoRubin the same brief, the alternatives and the evidence. It can ask hundreds of precise questions in one call, flag what the generator lost and show where the choice still needs a human.
 
-> Your parcel **may** arrive by 17:00 **unless the ferry is cancelled**.
+> Only members may enter.<br>
+> Los socios pueden entrar.
 
-A generator offers “Arrives today.” A word counter approves. The person waiting for the parcel deserved to know about the ferry.
+The Spanish says members may enter. What about everybody else? Decision 2 caught the missing restriction when comparing two translations, then missed it when inspecting this one alone. RoRubin now also checks for the lost condition locally.
 
-RoRubin is a Python toolkit for checking proposals against evidence, comparing drafts without rewarding omissions, and replaying product journeys. Use it after a generator, between two builds, or on something you made by hand. It is named in appreciation of record producer Rick Rubin's [account of judgement and taste](https://www.cbsnews.com/news/rick-rubin-60-minutes-transcript-2023-05-28/). Independent project, no affiliation or endorsement.
+[Run your first Decisions API batch](#run-your-first-decisions-api-batch) · [Working paper](study/PAPER.md) · [Model observations](study/observations.json) · [Interfaces](INTERFACES.md)
 
-[Working paper](study/PAPER.md) · [Offline results](study/results.json) · [Model observations](study/observations.json) · [Interfaces](INTERFACES.md)
+## What the Decisions API makes possible
+
+RoRubin sends a shared input and a set of independently addressable yes/no questions (`noul`) to Decision 2. Each comes back with a score. A product team can keep its acceptance criteria separate, inspect disagreements and withhold a recommendation when two orders of the same comparison give conflicting answers.
+
+| Give it | Ask Decision 2 |
+| --- | --- |
+| A draft full of fluent padding | Which paragraphs could disappear without losing a fact, image, instruction or emotional beat? |
+| A translation catalogue | Where did an obligation, exception or change of speaker slip through? Does the register fit? |
+| Competing products and test evidence | Does one design serve a particular user better? Does the verdict survive swapping the candidates? |
+| A playable scene and legal moves | What would a novice, explorer, cautious player or speedrunner choose next? |
+
+**Batch economics.** [Google bills shared input once per request and charges nothing for Decision 2 output tokens](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/). RoRubin shares context, removes exact duplicate questions and packs up to 1,000 judgements per request. In a [local packing test](tests/test_translation.py), 10,000 distinct questions fit ten requests at 98.2% of the configured byte budget. In a live French translation check, 18 judgements collapsed to 15 questions in one call consuming 1,115 input tokens.
+
+**What we measured.** In [60 synthetic comparisons](study/PAPER.md), Decision 2 chose the intended answer in both orders 56 times. Gemini 3.1 Flash-Lite did so 44 times with labelled outputs and zero times with a compact boolean array. The formats and rubrics differed. The experiment shows how a valid-looking batch can fail, and why RoRubin checks both orders.
+
+## Run your first Decisions API batch
+
+From a checkout in a Python 3.10+ virtual environment, use an authorised Google Cloud project with Vertex AI and Application Default Credentials. The first command after installation prepares a request locally and exits 2 for review.
+
+```sh
+python -m pip install . google-auth requests
+rorubin translate examples/french.json --cache runs/fr
+```
+
+Read the generated `.request` file. Set `DIGEST` to its filename without the extension and `PROJECT` to your authorised project ID. The first command below sends that exact request and may incur charges. The second uses the saved answers.
+
+```sh
+python -m rorubin.vertex "runs/fr/$DIGEST.request" --project "$PROJECT" --sha256 "$DIGEST"
+rorubin translate examples/french.json --cache runs/fr
+```
+
+Look for the French bookshop standing in for a library. Compare its meaning score with the idiomatic translation of “It’s pouring outside.” [Try a product panel or an editorial critique next](INTERFACES.md#judges).
 
 ## Try it offline
 
@@ -53,9 +85,7 @@ The built-in rules cover English. They flag verbal padding, unearned absolutes, 
 
 ### Translation review
 
-“Only members may enter” became “Los socios pueden entrar.” The Spanish sentence reads naturally. Someone has just opened the door to non-members.
-
-In a synthetic test across eight target languages, Decision 2 picked the intended version of all 24 translations in both orders. Asked to find errors without a side-by-side alternative, it missed that very omission. RoRubin now also checks for lost restrictions locally. The [French example](examples/french.json) covers a false friend, a changed obligation, a corrupted reminder, an idiom and local number formatting. Run it offline first. Add [three semantic checks per segment](INTERFACES.md#translation) with a reviewed batch.
+In a synthetic test across eight target languages, Decision 2 picked the intended version of all 24 translations in both orders. Asked to find errors without a side-by-side alternative, it flagged 23 of 24 planted errors and none of the 24 acceptable versions. The [French example](examples/french.json) covers a false friend, a changed obligation, a corrupted reminder, an idiom and local number formatting. Compare offline results with [three semantic checks per segment](INTERFACES.md#translation) in a reviewed batch.
 
 ### A small experiment
 
@@ -67,11 +97,13 @@ python -m study.run --check
 python -m study.score --check
 ```
 
-## Optional model judgement
+## Providers and privacy
 
 A provider is a callable accepting a batch and returning scores by question ID. The built-in offline policy learns from labelled action text. The optional Vertex sender uses Gemini Decision 2. No network call occurs during normal analysis. Requests can contain **entire drafts, product measurements or game labels**. Review them before sending and keep caches private. [Provider workflow](INTERFACES.md#judges).
 
 The included game examples are original miniature scenarios. No commercial game data, private project adapters, account configuration, saves or customer records are needed. The manual GitHub Actions workflow runs offline checks after installation.
+
+RoRubin is named in appreciation of record producer Rick Rubin's [account of judgement and taste](https://www.cbsnews.com/news/rick-rubin-60-minutes-transcript-2023-05-28/). Independent project, no affiliation or endorsement.
 
 ## Licence
 
