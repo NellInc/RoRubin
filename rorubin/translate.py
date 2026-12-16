@@ -133,14 +133,19 @@ def inspect(spec, judge=None, threshold=0.65):
         for label, s in [("source", a), ("target", b)]:
             if re.search("[\u202a-\u202e\u2066-\u2069]", s):
                 issues.append(dict(rule="direction-mark", side=label))
+        quantity_source = a
+        if original_lang == "en" and target_lang == "ja" and re.search(r"\d+\s*歳", b):
+            ages = "zero one two three four five six seven eight nine ten eleven twelve".split()
+            quantity_source = re.sub(
+                r"\bunder\s+(" + "|".join(ages) + r")\b",
+                lambda m: "under " + str(ages.index(m[1].lower())),
+                a,
+                flags=re.I,
+            )
         if (
             original_lang == "en"
             and target_lang == "ja"
-            and re.search(
-                r"\bunder\s+(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b",
-                a,
-                re.I,
-            )
+            and re.search(r"\bunder\s+\d+\b", quantity_source, re.I)
             and re.search(r"\d+\s*歳以下", b)
         ):
             issues.append(
@@ -170,7 +175,7 @@ def inspect(spec, judge=None, threshold=0.65):
                 Counter(PLACEHOLDER.findall(a)),
                 Counter(PLACEHOLDER.findall(b)),
             ),
-            ("quantity", numbers(a, src), numbers(b, dst)),
+            ("quantity", numbers(quantity_source, src), numbers(b, dst)),
             (
                 "unit",
                 Counter(UNITS.findall(PLACEHOLDER.sub(" ", a.replace("٪", "%")))),

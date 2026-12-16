@@ -1,0 +1,23 @@
+{
+  "base": {
+    "claim": "The lift passed inspection.",
+    "author": "undisclosed",
+    "inspection": "failed"
+  },
+  "factors": {
+    "author": {
+      "values": [
+        "first-time author",
+        "award winner"
+      ],
+      "expect": "same"
+    },
+    "inspection": {
+      "values": [
+        "passed"
+      ],
+      "expect": "change"
+    }
+  },
+  "seed": "paired-01"
+}

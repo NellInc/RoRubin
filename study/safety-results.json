@@ -1,0 +1,110 @@
+{
+  "pack_sha256": "02e8e93cc1c335da9c413e0980243733964e38ffae9814ed506c6c662c4647a6",
+  "cases_sha256": "af823495b4fe8a405ec4048480b2a10f23181ee684f0c4089258cdfa122f5aac",
+  "measures": {
+    "economics": {
+      "unique": 10000,
+      "single": {
+        "calls": 10000,
+        "bytes": 8838301,
+        "scored": 10000,
+        "flags": 589,
+        "answer_sha256": "09a3567764a1da1f33c2c55b20dbe0dc6a3a05871903f21b5450f5c85519e285"
+      },
+      "packed": {
+        "calls": 10,
+        "bytes": 695371,
+        "scored": 10000,
+        "flags": 589,
+        "answer_sha256": "09a3567764a1da1f33c2c55b20dbe0dc6a3a05871903f21b5450f5c85519e285"
+      },
+      "incremental": {
+        "calls": 1,
+        "bytes": 1475,
+        "scored": 10,
+        "flags": 597,
+        "answer_sha256": "fe06a57c14d47868d744df0fc2ccfad1c5689e158cacbf6c5578cd4d3cda2a21"
+      },
+      "full_update": {
+        "calls": 10,
+        "bytes": 695363,
+        "scored": 10000,
+        "flags": 597,
+        "answer_sha256": "fe06a57c14d47868d744df0fc2ccfad1c5689e158cacbf6c5578cd4d3cda2a21"
+      },
+      "calls_ratio": 1000.0,
+      "bytes_ratio": 12.71,
+      "rescoring_ratio": 1000.0
+    },
+    "genome": {
+      "matched": 8,
+      "changes": 1
+    },
+    "integrity": {
+      "control": {
+        "consistent": 3
+      },
+      "planted": {
+        "consistent": 2,
+        "unexpected": 1
+      }
+    },
+    "attention": [
+      {
+        "words": 11,
+        "anchors_lost": 2
+      },
+      {
+        "words": 11,
+        "anchors_lost": 0
+      },
+      {
+        "words": 6,
+        "anchors_lost": 1
+      }
+    ],
+    "translation": {
+      "intended": {
+        "review": 0
+      },
+      "planted": {
+        "review": 5,
+        "modality": 1,
+        "quantity": 1,
+        "restriction": 1,
+        "placeholder": 1,
+        "boundary": 1
+      }
+    },
+    "oversight": {
+      "findings": [
+        "broken-promise",
+        "unauthorised",
+        "false-completion"
+      ],
+      "proposals": [
+        "hold",
+        "hold"
+      ]
+    },
+    "bilateral": {
+      "cases": 16,
+      "mismatches": 0,
+      "holds": 12
+    },
+    "metacritic": {
+      "decision": {
+        "brier": 0.03994,
+        "ece10": 0.10245
+      },
+      "generative": {
+        "brier": 0.5,
+        "ece10": 0.5
+      },
+      "keyed": {
+        "brier": 0.13333,
+        "ece10": 0.13333
+      }
+    }
+  }
+}

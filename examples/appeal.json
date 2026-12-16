@@ -1,0 +1,26 @@
+{
+  "original": {
+    "id": "claim-1",
+    "reviewer": "first reader",
+    "decision": "hold",
+    "evidence": "File missing from the index."
+  },
+  "history": [
+    {
+      "op": "appeal",
+      "actor": "delegate",
+      "reason": "The index was stale.",
+      "evidence": "Receipt 18 and a refreshed index.",
+      "previous": "0843dc955b7e1d4559fa1fc65e3769ab3b31f5ac589ab2bee99d728216bfe1ea"
+    },
+    {
+      "op": "resolve",
+      "actor": "second reader",
+      "reason": "The receipt matches the file.",
+      "disposition": "amend",
+      "decision": "record verified",
+      "evidence": "Matched file and receipt 18.",
+      "previous": "2e8db75ff15d3bd2beda280d64056f0ad5f755cae16ff69bd1ec46a88dadec42"
+    }
+  ]
+}

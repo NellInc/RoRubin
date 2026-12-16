@@ -33,8 +33,11 @@ def main():
 
 
 def _main():
+    from . import lab_cli
+
     p = argparse.ArgumentParser(prog="rorubin")
     cmds = p.add_subparsers(dest="cmd", required=True)
+    lab_cli.configure(cmds)
     for name in (
         "lint",
         "revise",
@@ -78,6 +81,8 @@ def _main():
         if name in ("audit", "access", "compare", "lint", "translate"):
             c.add_argument("--fail", action="store_true")
     a = p.parse_args()
+    if a.cmd == "lab":
+        return lab_cli.dispatch(a)
     judge = None
     limits = {
         k: v

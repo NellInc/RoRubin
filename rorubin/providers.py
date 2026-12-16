@@ -3,7 +3,19 @@
 from dataclasses import dataclass
 import json
 from typing import Callable
-from .judge import encode, fingerprint, number
+from .judge import encode, fingerprint, number, cached
+
+
+class GeminiFiles:
+    """Native file shape for the existing digest-reviewed Vertex sender."""
+
+    name = "vertex:gemini-decision-2"
+
+    def __init__(self, directory):
+        self.answer = cached(directory)
+
+    def __call__(self, batch):
+        return self.answer(batch)
 
 
 @dataclass(frozen=True)

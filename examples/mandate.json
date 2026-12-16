@@ -1,0 +1,49 @@
+{
+  "parties": [
+    "owner",
+    "delegate"
+  ],
+  "events": [
+    {
+      "op": "grant",
+      "scope": "share",
+      "actor": "owner"
+    },
+    {
+      "op": "grant",
+      "scope": "share",
+      "actor": "delegate"
+    },
+    {
+      "op": "promise",
+      "scope": "notify",
+      "actor": "owner",
+      "due": 6
+    },
+    {
+      "op": "withdraw",
+      "scope": "share",
+      "actor": "delegate"
+    },
+    {
+      "op": "note",
+      "scope": "edit",
+      "text": "Proceed with revisions."
+    },
+    {
+      "op": "propose",
+      "scope": "share"
+    },
+    {
+      "op": "act",
+      "scope": "share",
+      "completed": false
+    },
+    {
+      "op": "report",
+      "scope": "share",
+      "action": 7,
+      "completed": true
+    }
+  ]
+}

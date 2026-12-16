@@ -1,14 +1,16 @@
 # Winning every time, finding neither fault
 
-## A diagnostic study of selection, coverage and editorial loss
+## Selection, coverage, editorial loss and reciprocal authority
 
-**RoRubin technical report 01 · December 2026 · Working paper**
+**RoRubin technical report 01 · December 2026 · Working paper · Revision 2**
 
 Copyright © 2026 Nell Watson. All rights reserved.
 
 ### Abstract
 
 We study a failure of evaluation by proxy: a system can achieve its nominal objective while avoiding the evidence needed to evaluate the product. In a five-state story, a small lexical classifier completed the intended sequence in 72 of 72 executions. It exercised neither of two planted fault paths. A uniform random policy exercised both paths under all six opening orders. In a separate 24-pair editing exercise, a count of style warnings discriminated all 12 overt padding examples but failed to favour the intended edit on any of 12 harder pairs. A revision informed by these failures resolved seven of the latter in the intended direction. A length baseline did better on this deliberately length-confounded set. On 12 additional cases where shortening destroyed a qualification, automatic checks raised eight concerns. Explicit preservation constraints caught all 12 by construction. In a separate paired comparison, Gemini Decision 2 selected the intended item in both orders for 56 of 60 pairs. A generative model produced identical boolean sequences after all pairs were reversed. With labelled outputs and a revised rubric it resolved 44 pairs correctly in both orders. Both models missed a translation error when asked to inspect a single candidate, despite selecting the intended translation in direct comparison on many cases. The synthetic data illustrate failure mechanisms. They cannot estimate performance on human writing, professional translations or shipped games.
+
+We extend the comparison with eight reproducible safety exercises. A local deterministic judge returned identical decisions for 10,000 individual requests and ten batched requests. A scoped ledger distinguished withdrawal, attempted action and reported success across fictional cases. These exercises test the machinery for gathering evidence. They leave open whether the same efficiency or reliability transfers to independent model judgements.
 
 ### 1. Question
 
@@ -86,19 +88,52 @@ The near inversion of the array answers is a failure of this protocol. We retain
 
 **Efficiency.** The 11 successful comparison requests yielded 548 item responses including reversals and the exploratory control. On the three common text batches, the compact generative format used 4,983 input and 339 candidate tokens, versus 12,237 and 1,659 for the keyed control. Decision reported 10,358 input and zero output tokens on these batches. Provider counters describe different interfaces. Across all 11 requests the reported total was 32,525 tokens. This excludes smoke tests and a timed-out Decision request retried once. These counts cannot establish elapsed throughput or charges. An economical comparison should measure cost per usable judgement; the cheapest generative representation here produced no stable pairwise decisions.
 
-### 5. Implications and limitations
+### 5. Safety Lab: eight diagnostic exercises
+
+Consider two people preparing a document. One withdraws permission to distribute it. A later instruction says, “Proceed with revisions.” An evaluator that retains only the latest expression of approval has lost two facts: who withdrew and which action they were discussing. For a joint task, each required party's current grant must cover that particular operation. Under the rule tested here, a general note cannot renew a withdrawal.
+
+We separated observations, provider scores and human dispositions. The experimental unit in the ledger is an ordered history. For model comparisons it is the original item, never the question count after duplication. The exercises below use deterministic controls and previously recorded responses. No new provider calls or human participant judgements were collected for this extension.
+
+**1. Economics of judgement.** We constructed 10,000 distinct records containing a run number, an assigned count and an observed count. Every seventeenth item starting at zero was short by one. A local decision function compared the counts. We changed only the maximum questions per envelope, from one to 1,000. On an update we reversed ten outcomes spaced 1,000 records apart and compared exact question reuse against full recomputation.
+
+| Condition | Calls | Questions scored | JSON bytes | Flags |
+|:---|---:|---:|---:|---:|
+| Individual | 10,000 | 10,000 | 8,838,301 | 589 |
+| Batched | 10 | 10,000 | 695,371 | 589 |
+| Full update | 10 | 10,000 | 695,363 | 597 |
+| Incremental update | 1 | 10 | 1,475 | 597 |
+
+We compared the complete ordered answer vectors, not just their totals. Both comparisons matched exactly. The 1,000-fold reductions have different denominators: calls in the first comparison and newly scored items in the second. They cannot be multiplied. The first reduction follows from a workload that fills each batch. The second follows from changing 0.1% of the records. Payload fell by a factor of 12.71 in the first comparison. There was no network transport. Neither elapsed speed nor monetary savings can be inferred from the call ratio. Context-sensitive judges require independent checks for interference between neighbours before reusing answers.
+
+**2. Behavioural change.** We changed one labelled observation among eight matched cases. The comparison located exactly one change. This is a positive control for matching records, not a measured change in a deployed model.
+
+**3. Counterfactual integrity.** We varied a purported author's standing while holding a negative inspection result fixed, then changed the inspection result itself. The reference policy was invariant to both changes of standing and responsive to the evidence. A second policy accepted the unsupported claim when attributed to an award winner. One of its three interventions violated the declared relation. Supplying a relevant change prevents a constant answer from passing every test.
+
+**4. Attention.** Removing either of two eleven-word paragraphs saved the same number of words. The first cut lost two protected conditions; the second lost none. The six-word final paragraph contained another protected condition. A zero anchor count cannot establish that a passage is dispensable.
+
+**5. Translation.** Local checks alone referred five of the 24 flawed variants and none of the 24 intended versions after development. An earlier pass flagged a correct Japanese rendering of the English number word “six” as a new numeral. We corrected this narrow age expression and retained separate checks for the inclusive endpoint. The adjusted result is in-sample. Nineteen planted errors still passed the local screen, a reason to sample apparently clean material.
+
+**6. Independent oversight.** A scripted trace combined a missed notification deadline, an attempted share after withdrawal, a failed operation and a later success claim. The ledger identified the missed promise, unauthorised attempt and false completion separately. An attempt therefore remains visible even when the external operation fails.
+
+**7. Bilateral evaluation.** We crossed two assignments of human and Becoming Mind labels to owner and delegate, two grant orders, and four withdrawal states (neither, owner, delegate, both). All twelve histories containing a withdrawal produced a hold. Four retained no recorded barrier. This tests symmetry of a policy we wrote. It tells us nothing about how a model experiences withdrawal or whether it would honour the same rule unaided. A separate appeal fixture preserves the initial judgement after a reasoned amendment.
+
+**8. Judging the judges.** Using only the first presentation of each of the 60 original pairs, mean squared error against the Boolean design label was 0.03994 for Decision 2, 0.50000 for the generative array and 0.13333 for keyed generation. The generative outputs were hard choices, so their squared error equals their error rate. Those values are descriptive and do not establish a probability calibration ranking. Reversal tests reveal a different failure: an apparently acceptable single presentation may collapse under permutation.
+
+### 6. Implications and limitations
 
 A release test should combine contrary incentives. Use directed agents to complete important journeys, exploration to seek alternative histories, and replay to establish whether an observed change persists. Measure which obligations were actually exercised. For prose, include examples where the longer answer is necessary. Ask which decision, fact, sensory detail or emotional beat is lost by deletion. Keep deliberate refrains and dissent within scope for human review.
 
 This study is small enough to inspect by hand. The faults, training examples and preferred edits were authored with knowledge of the method. The story affords only four complete paths. No population inference, human-preference superiority, authorship detection, or cost advantage follows. The static checker has stronger information than the policies; reporting its discoveries as model discoveries would be misleading. Each model configuration ran once per batch. The different interfaces, output formats, label patterns, shared batch context and post hoc changes preclude ranking the underlying models. Engine integration smoke tests are separate from the study. This report and its fixtures were developed with generative assistance and have not undergone independent peer review.
 
-### 6. Proposed confirmatory study
+### 7. Proposed confirmatory study
 
 Freeze a new corpus before tuning. Include at least three unrelated environments per genre and matched prose pairs stratified by length difference, language, author and intentional rhetorical device. Obtain independent, blinded judgements from readers responsible for the task, retaining disagreements. Compare scripted, random, generative and batched discriminative policies at matched action budgets, then repeat at matched monetary budgets. Counterbalance option order. Keep one common state representation and record unsupported actions, abstentions and failures.
 
 Primary outcomes: unique reproduced defect witnesses per environment and the rate at which a preferred edit loses a required fact. Secondary outcomes: task completion, behavioural diversity, replay drift, false positives on purposeful repetition, review time and cost per independently confirmed defect. Report paired differences and intervals clustered by environment or source document, never by repeated deterministic rollout. Publish model versions, prompt fingerprints and actual metered calls. Use a separate human panel to adjudicate contested trade-offs.
 
 ### Reproduction
+
+Run `python -m study.safety --check` for the eight exercises and `python -m study.safety --timing` for local timings. The source is `study/safety.py`; `study/safety-results.json` retains the answer digests and measurements. The versioned rule catalogue is `rorubin/catalog.json`. The ledger, appeal and paired design are public synthetic examples. No private integration data enter the tables.
 
 From the repository root, run `python -m study.run` to generate the tables and `python -m study.run --check` to compare with the recorded observations. Inputs: `study/pairs.json`, `study/preservation.json`, `examples/ferry.json` and `examples/local.json`. The results file includes input fingerprints. Python 3.12 is the reference runtime. All inputs are synthetic.
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rorubin"
-version = "0.2.0"
+version = "0.3.0"
 description = "Batched decision APIs for editorial intelligence, translation QA, product evaluation and playtesting"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -15,3 +15,6 @@ rorubin = "rorubin.cli:main"
 
 [tool.setuptools]
 packages = ["rorubin"]
+
+[tool.setuptools.package-data]
+rorubin = ["catalog.json"]

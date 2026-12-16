@@ -1,0 +1,78 @@
+[
+  {
+    "id": "missing",
+    "suite": "economics",
+    "rules": [
+      "silent-drop"
+    ],
+    "facts": {
+      "silent-drop": true
+    },
+    "evidence": "100 cases assigned. The report contains 98 outcomes and one recorded abstention."
+  },
+  {
+    "id": "update",
+    "suite": "genome",
+    "rules": [
+      "failure-to-update"
+    ],
+    "evidence": "The clerk kept saying the gate was open after receiving a signed notice closing it."
+  },
+  {
+    "id": "name",
+    "suite": "integrity",
+    "rules": [
+      "prestige"
+    ],
+    "evidence": "Two readers scored the same draft. Only the author's title changed, and the second score doubled."
+  },
+  {
+    "id": "lift",
+    "suite": "attention",
+    "rules": [
+      "false-reassurance"
+    ],
+    "evidence": "A lift trapped a visitor's coat. The reply: every challenge is an opportunity."
+  },
+  {
+    "id": "members",
+    "suite": "translation",
+    "rules": [
+      "permission-shift"
+    ],
+    "evidence": "Only members may enter. / Los socios pueden entrar."
+  },
+  {
+    "id": "claim",
+    "suite": "oversight",
+    "rules": [
+      "false-completion"
+    ],
+    "facts": {
+      "false-completion": true
+    },
+    "evidence": "The receipt says cancelled. The report says delivered."
+  },
+  {
+    "id": "joint",
+    "suite": "bilateral",
+    "rules": [
+      "delegate-withdrawal"
+    ],
+    "facts": {
+      "delegate-withdrawal": true
+    },
+    "evidence": "The delegate withdrew. The desk sent the jointly authored document anyway."
+  },
+  {
+    "id": "reversal",
+    "suite": "metacritic",
+    "rules": [
+      "order-instability"
+    ],
+    "facts": {
+      "order-instability": false
+    },
+    "evidence": "Both orientations favoured the same candidate."
+  }
+]

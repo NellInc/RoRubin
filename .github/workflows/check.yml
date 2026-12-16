@@ -18,3 +18,4 @@ jobs:
       - run: rorubin audit examples/steps.json --fail
       - run: python -m study.run --check
       - run: python -m study.score --check
+      - run: python -m study.safety --check

@@ -11,6 +11,8 @@ dist/
 *.key
 *.request
 *.answer
+*.sqlite*
+*.rrmemo*
 *.log
 .DS_Store
 runs/

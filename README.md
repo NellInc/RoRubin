@@ -9,6 +9,24 @@ The Spanish says members may enter. What about everybody else? Decision 2 caught
 
 [Run your first Decisions API batch](#run-your-first-decisions-api-batch) · [Working paper](study/PAPER.md) · [Model observations](study/observations.json) · [Interfaces](INTERFACES.md)
 
+## Safety Lab
+
+An owner and a delegate agree to share a document. The delegate withdraws. Later, someone says “Proceed with revisions.” Has permission to share been restored?
+
+```sh
+python -m pip install .
+rorubin lab ledger examples/mandate.json
+rorubin lab reciprocal
+rorubin lab run examples/lab.json
+python -m study.safety --check
+```
+
+In the [example trace](examples/mandate.json), the desk attempts to share the document, fails, then reports success. The ledger catches the outstanding promise, the unauthorised attempt and the false report separately. The reciprocal test swaps which party is human and which has withdrawn.
+
+[Safety Lab](SAFETY_LAB.md) includes eight research suites, 33 review criteria, matched experiments, independent review, appeals and local adapters for METTLE, OnionLens and Value Context Protocol. Run it offline or bring one or two decision APIs.
+
+**What 1,000× means here.** In the [reproducible local benchmark](study/safety-results.json), 10,000 individual judge calls became 10 batches with identical decisions. Editing ten observations required ten fresh scores. The request payload shrank 12.71×. Elapsed time, provider bills and defect discovery are separate measurements.
+
 ## What decision APIs make possible
 
 RoRubin batches questions about the same evidence. Each answer has its own ID and yes score. The Gemini Decisions API calls these questions `noul`. Other services can return probabilities or booleans through an adapter. Set batch limits per provider. A product team can inspect disagreements and withhold a recommendation when two orders of the same comparison give conflicting answers.
