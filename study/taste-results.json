@@ -1,0 +1,240 @@
+{
+  "joke": {
+    "raw": {
+      "flagged_weak": 198,
+      "flagged_strong": 195,
+      "correct": 203,
+      "ranked": 146,
+      "ties": 0
+    },
+    "calibrated": {
+      "flagged_weak": 114,
+      "flagged_strong": 61,
+      "correct": 253,
+      "ranked": 146,
+      "ties": 0
+    },
+    "taste": {
+      "flagged_weak": 142,
+      "flagged_strong": 61,
+      "correct": 281,
+      "ranked": 153,
+      "ties": 0
+    },
+    "gain_pp": {
+      "raw": [
+        19.5,
+        15.0,
+        23.75
+      ],
+      "calibrated": [
+        7.0,
+        2.25,
+        11.75
+      ]
+    },
+    "forced_warning": {
+      "weak": 190,
+      "strong": 174
+    },
+    "raw_bar": 0.15,
+    "exploratory_single_scores": {
+      "smile": {
+        "bar": 0.25,
+        "correct": 260
+      },
+      "surprise": {
+        "bar": 0.6,
+        "correct": 260
+      }
+    },
+    "exploratory_forced_and_review": {
+      "weak": 137,
+      "strong": 57
+    }
+  },
+  "prose": {
+    "raw": {
+      "flagged_weak": 61,
+      "flagged_strong": 15,
+      "correct": 110,
+      "ranked": 62,
+      "ties": 0
+    },
+    "calibrated": {
+      "flagged_weak": 61,
+      "flagged_strong": 15,
+      "correct": 110,
+      "ranked": 62,
+      "ties": 0
+    },
+    "taste": {
+      "flagged_weak": 53,
+      "flagged_strong": 3,
+      "correct": 114,
+      "ranked": 62,
+      "ties": 0
+    },
+    "gain_pp": {
+      "raw": [
+        3.12,
+        -3.12,
+        9.38
+      ],
+      "calibrated": [
+        3.12,
+        -3.12,
+        9.38
+      ]
+    },
+    "raw_bar": 0.5,
+    "exploratory_single_scores": {
+      "standalone": {
+        "bar": 0.55,
+        "correct": 115
+      },
+      "point": {
+        "bar": 0.45,
+        "correct": 98
+      }
+    }
+  },
+  "test_usage": {
+    "raw": {
+      "requests": 16,
+      "questions": 528,
+      "tokens": 59579,
+      "seconds": 7.39658
+    },
+    "taste": {
+      "requests": 16,
+      "questions": 1584,
+      "tokens": 202353,
+      "seconds": 8.88037
+    }
+  },
+  "desk_usage": {
+    "raw": {
+      "requests": 1,
+      "questions": 12,
+      "tokens": 1158,
+      "seconds": 0.23315
+    },
+    "taste": {
+      "requests": 1,
+      "questions": 36,
+      "tokens": 3784,
+      "seconds": 0.42451
+    }
+  },
+  "desk": [
+    {
+      "kind": "joke",
+      "raw": 0.7957653694842985,
+      "taste": {
+        "smile": 0.8768452332226713,
+        "surprise": 0.800910451922048,
+        "forced": 0.08587877938328585
+      }
+    },
+    {
+      "kind": "prose",
+      "raw": 0.19407797150119444,
+      "taste": {
+        "standalone": 0.18932400285760428,
+        "point": 0.053179504337943065,
+        "patchwork": 0.03148908246208124
+      }
+    },
+    {
+      "kind": "joke",
+      "raw": 0.7520058098248888,
+      "taste": {
+        "smile": 0.8053438105298814,
+        "surprise": 0.8867146591373449,
+        "forced": 0.15454738591067782
+      }
+    },
+    {
+      "kind": "prose",
+      "raw": 0.8148071999704467,
+      "taste": {
+        "standalone": 0.7852034089777055,
+        "point": 0.6903083838651292,
+        "patchwork": 0.014954190434388677
+      }
+    },
+    {
+      "kind": "joke",
+      "raw": 0.8166698227794905,
+      "taste": {
+        "smile": 0.8237391987996017,
+        "surprise": 0.6134410094751253,
+        "forced": 0.10374526202818929
+      }
+    },
+    {
+      "kind": "prose",
+      "raw": 0.25756259885510824,
+      "taste": {
+        "standalone": 0.45666815535874045,
+        "point": 0.12479327359840112,
+        "patchwork": 0.025951086572359932
+      }
+    },
+    {
+      "kind": "joke",
+      "raw": 0.3084473173422617,
+      "taste": {
+        "smile": 0.507917219219086,
+        "surprise": 0.7032315154306761,
+        "forced": 0.669776476697497
+      }
+    },
+    {
+      "kind": "prose",
+      "raw": 0.25465772747027193,
+      "taste": {
+        "standalone": 0.6410388541641229,
+        "point": 0.35727490984012533,
+        "patchwork": 0.02232216345599754
+      }
+    },
+    {
+      "kind": "joke",
+      "raw": 0.6503610113405606,
+      "taste": {
+        "smile": 0.7277982623447811,
+        "surprise": 0.5505342118445125,
+        "forced": 0.3345457036366421
+      }
+    },
+    {
+      "kind": "prose",
+      "raw": 0.6998172864706171,
+      "taste": {
+        "standalone": 0.6791346567859247,
+        "point": 0.1487809959511313,
+        "patchwork": 0.01256401633912926
+      }
+    },
+    {
+      "kind": "joke",
+      "raw": 0.6779477051076624,
+      "taste": {
+        "smile": 0.7505291760242223,
+        "surprise": 0.7305970753085941,
+        "forced": 0.19081235748791137
+      }
+    },
+    {
+      "kind": "prose",
+      "raw": 0.21027399179110715,
+      "taste": {
+        "standalone": 0.24110528747943252,
+        "point": 0.05898042499958791,
+        "patchwork": 0.06429844390293439
+      }
+    }
+  ]
+}

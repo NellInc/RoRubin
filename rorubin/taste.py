@@ -1,7 +1,7 @@
 """Does the line earn its space? Editorial advice, never an automatic deletion."""
 
 from .batch import resolve
-from .judge import encode
+from .judge import encode, number
 from .ledger import label, require
 
 BRIEF = (
@@ -37,7 +37,11 @@ def strength(scores):
     return (scores["standalone"] + scores["point"] + (1 - scores["patchwork"])) / 3
 
 
-def assess(items, judge):
+def assess(items, judge, *, bar=None):
+    require(
+        bar is None or (number(bar) and 0 < bar <= 1),
+        "Use a review bar above zero and at most one.",
+    )
     require(isinstance(items, list) and items, "Supply a list of drafts.")
     prompts = []
     for x in items:
@@ -55,20 +59,31 @@ def assess(items, judge):
         kind = x["kind"]
         scores = {k: next(values) for k in PROBES[kind]}
         fit = strength(scores)
+        threshold = LIMITS[kind] if bar is None else bar
         concerns = {
             k: (v >= 0.5 if k in ("forced", "patchwork") else v < 0.5)
             for k, v in scores.items()
         }
+        questions = {k: QUESTIONS[k] for k, v in concerns.items() if v}
+        if fit < threshold and not questions:
+            questions["bar"] = (
+                "What would justify giving this draft one of the available slots?"
+            )
         out.append(
             dict(
                 item=i,
                 evidence=x,
                 scores=scores,
                 fit=fit,
-                threshold=LIMITS[kind],
-                status="review" if fit < LIMITS[kind] else "no-signal",
+                threshold=threshold,
+                status="review" if fit < threshold else "no-signal",
                 split=any(concerns.values()) and not all(concerns.values()),
-                questions={k: QUESTIONS[k] for k, v in concerns.items() if v},
+                **(
+                    {"forced_review": fit < threshold and concerns["forced"]}
+                    if kind == "joke"
+                    else {}
+                ),
+                questions=questions,
             )
         )
     return out

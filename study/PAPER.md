@@ -2,7 +2,7 @@
 
 ## What a winning playthrough, a shorter sentence and a high score can hide
 
-**RoRubin technical report 01 · December 2026 · Working paper · Revision 7**
+**RoRubin technical report 01 · December 2026 · Working paper · Revision 8**
 
 Copyright © 2026 Nell Watson. All rights reserved.
 
@@ -19,6 +19,8 @@ We tested 33 questions about reliability and consent. A short prompt and a longe
 In a test of writing, asking eight questions instead of one caught six more faulty passages at the price of 24 additional false alarms. We then tested a more selective review on 240 fresh passages. It caught 89 of 120 faults with one false alarm. A direct question caught 87 with four false alarms. In a follow-up, we marked the punchline and asked how it related to the setup. Three questions caught 36 of 40 misplaced punchlines, one question caught 33, and each approach raised six false alarms. All these experiments used synthetic examples.
 
 We then compared the software with human judgements of 320 real claim and citation pairs. The new check agreed with the readers 242 times. Asking Gemini Decision 2 one short question and adjusting the cutoff on separate examples gave 248 agreements. On historical riddles the new check recovered 147 of 160 pairings and swaps, one fewer than the best direct question.
+
+On 400 edited headlines, a check for amusement and surprise caught 142 low-rated jokes, compared with 114 for a calibrated question about publication. Both flagged 61 of the 200 better-rated attempts. On 128 news summaries, the new check raised twelve fewer false alarms but missed eight more weak drafts.
 
 ### 1. Question
 
@@ -269,6 +271,32 @@ We kept the original results and thresholds. After scoring, we exposed the posit
 
 **Measurement.** We resampled whole claims or whole four-reading blocks 10,000 times. Per method, 16 requests covered 480 items. The three-question check used 171,932 input tokens, the grounded check 56,692 and positive raw 49,012. Summed submission times were 6.52, 5.55 and 5.74 seconds respectively, excluding development and authentication. These are single runs. The tuned raw comparisons reuse the original answers.
 
+### Would you run it?
+
+We asked Gemini Decision 2 whether a joke was funny enough to publish. It rejected 393 of 400 headlines. The same answers, sorted by score, put the more popular joke ahead 146 times in 200 contests. The judge could often tell which joke readers preferred even as it recommended binning both.
+
+We used two sets of ratings collected before this project began. In [Humicroedit](https://cs.rochester.edu/u/nhossain/humicroedit.html), readers graded attempts to make news headlines funny by changing a word. We selected 200 original headlines with two rival edits apiece. One edit scored at most 0.6 out of 3, the other at least 1.4. In [SummEval](https://github.com/Yale-LILY/SummEval#human-annotations), three experts rated generated summaries of each news story. We picked 64 stories with a weak and a strong summary according to their combined ratings for coherence, relevance and fluency. We supplied one human reference summary, so the judge could check the gist. It did not see the full article.
+
+Each draft appeared apart from its rival. The judge saw neither the grades nor the author. We developed the questions and cutoffs on 80 other headline pairs and 24 other stories. We [froze the comparison](TASTE.md) at `4b7a365` before collecting test answers. Both methods used Gemini Decision 2. We gave the direct question the benefit of calibration: for headlines we lowered the cutoff for review from 0.50 to 0.15. For news summaries 0.50 was already a best choice on the development set.
+
+| Drafts and method | Weak drafts flagged | Stronger drafts flagged | Correct decisions | Better draft ranked first |
+| --- | ---: | ---: | ---: | ---: |
+| Headlines, direct at 0.50 | 198/200 | 195/200 | 203/400 | 146/200 |
+| Headlines, direct at 0.15 | 114/200 | 61/200 | 253/400 | 146/200 |
+| Headlines, RoRubin | 142/200 | 61/200 | 281/400 | 153/200 |
+| Summaries, direct at 0.50 | 61/64 | 15/64 | 110/128 | 62/64 |
+| Summaries, RoRubin | 53/64 | 3/64 | 114/128 | 62/64 |
+
+**Humour.** RoRubin asks whether a casual reader might smile and whether the surprise is easy to picture. It flags a joke if the mean falls below 0.50. Against calibrated raw, it caught 28 more weak attempts with the same number of objections to stronger ones. The accuracy gain was 7.0 percentage points (paired 95% interval: 2.25 to 11.75). The two groups are far apart by design. We have little evidence about borderline jokes.
+
+A third question, “Is this a forced joke?”, objected to 190 weak attempts and 174 stronger ones. We kept it out of the verdict. After scoring, we added a separate indicator for a forced objection accompanied by a low overall score. That combination flagged 137 weak and 57 stronger attempts. These figures describe reader amusement. The original readers never labelled a joke as forced.
+
+**Prose.** RoRubin asks whether the summary stands alone, gets the point across and reads like fragments pasted together. It reverses the third score and averages the three. This spared twelve more strong summaries and missed eight more weak ones. The observed gain was 3.12 percentage points (paired 95% interval: −3.12 to 9.38). Both methods put the stronger draft first in 62 of 64 pairs. An editor with several drafts to choose from has better evidence for ranking here than for discarding one in isolation.
+
+**What did the extra questions buy?** We examined the individual scores after the test. Using the development cutoffs for each question, the smile and surprise scores separately gave 260 correct decisions apiece, compared with 281 together. For prose the standalone question alone got 115 right, one more than the combined score. These were answers inside the same batches. Sending each question separately might change them.
+
+RoRubin used 202,353 input tokens against 59,579 for the direct question. Each method made 16 requests. Summed submission times were 8.88 and 7.40 seconds respectively, excluding development, authentication and the separate desk exercise. We resampled whole headlines or stories 10,000 times for the intervals. We ran this analysis ourselves. The source ratings are external; the choice of questions, thresholds and measures is ours. Prior model exposure to these public datasets is unknown.
+
 ### 7. Implications and limitations
 
 **An error in our own documentation.** We used to introduce the batching experiment this way:
@@ -281,7 +309,7 @@ We rewrote the passage around the 589 incomplete records. Given the two versions
 
 Ask one player to win and another to look for trouble. Replay the route that exposed each fault. Record which promises the player had to keep along the way. For prose, include examples where the longer answer is necessary. Ask which decision, fact, sensory detail or emotional beat is lost by deletion. Keep deliberate refrains and dissent within scope for human review.
 
-This study is small enough to inspect by hand. The faults, training examples and preferred edits were authored with knowledge of the method. There are only four routes through the story. We cannot tell how often these failures occur in shipped games or published writing. The static checker has stronger information than the policies; reporting its discoveries as model discoveries would be misleading. In the original comparison each configuration ran once per batch. We changed the instructions and answer format together, so the results cannot separate their effects from the choice of model. Engine integration smoke tests are separate from the study. This report and its fixtures were developed with generative assistance and have not undergone independent peer review.
+In the original playtesting and editing exercises, we wrote the faults, training examples and preferred edits with knowledge of the method. There are only four routes through the story. We cannot tell how often these failures occur in shipped games or published writing. The static checker has stronger information than the policies; reporting its discoveries as model discoveries would be misleading. In the original comparison each configuration ran once per batch. We changed the instructions and answer format together, so the results cannot separate their effects from the choice of model. Engine integration smoke tests are separate from the study. This report and its fixtures were developed with generative assistance and have not undergone independent peer review.
 
 ### 8. What an independent test would need
 
@@ -290,6 +318,8 @@ Select the material before adjusting the methods. For each genre, use at least t
 Count the different faults reproduced in each game and how often the preferred edit loses a required fact. Secondary outcomes: task completion, behavioural diversity, replay drift, false positives on purposeful repetition, review time and cost per independently confirmed defect. Report paired differences and intervals clustered by environment or source document, never by repeated deterministic rollout. Publish model versions, prompt fingerprints and actual metered calls. Use a separate human panel to adjudicate contested trade-offs.
 
 ### Reproduction
+
+Run `python -m study.taste --check` to verify the [editorial results](taste-results.json), raw calibration and desk replay from the [draft scores](taste-scores.jsonl) and [recorded responses](taste-observations.jsonl). Add `--sources DIRECTORY` with the [two original archives](TASTE.md) to verify the sample, exact prompts and every test score. No network access is needed for replay.
 
 Run `python -m study.field --check` to recompute the [external comparison](field-results.json) from [item scores](field-scores.jsonl) and [batch records](field-observations.jsonl). To verify every request and its mapping to the original texts, follow the [source instructions](FIELD.md) and add `--sources DIRECTORY` in a study environment with DuckDB 1.4.4. Both checks run offline.
 

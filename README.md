@@ -65,6 +65,20 @@ Two warnings in the first line: reflexive praise and a Claudism. What, precisely
 
 > Let that sink in.
 
+### Would you run it?
+
+The last bus leaves at 6.10. The factory shift ends at 6.15. An editor has room for one sentence.
+
+> The last bus leaves five minutes before the factory lets out.
+
+> This highlights the importance of improving transport links for working people.
+
+The second sentence could have been written without looking at the timetable.
+
+Run `rorubin taste study/taste-desk.json --cache runs/taste` with the [batch instructions below](#use-gemini-decision-2). Give it a joke and its setup, or a short draft and the facts it should convey. [See what each question tests](INTERFACES.md#editorial-taste).
+
+On [400 headline jokes](study/PAPER.md#would-you-run-it), RoRubin flagged 28 more low-rated attempts than a direct Gemini Decision 2 question calibrated on separate examples. Both flagged 61 of the 200 higher-rated jokes. Keep an editor in the loop.
+
 ### The B\*llocks Test
 
 We once followed “Arrives today” with a joke about buying a ferry company. Our own style checks let it through. What has promising delivery got to do with owning the boat?

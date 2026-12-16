@@ -100,6 +100,12 @@ def _main():
             c.add_argument("--max-bytes", type=int)
             if name == "play":
                 g.add_argument("--local", type=Path)
+        if name == "taste":
+            c.add_argument(
+                "--bar",
+                type=float,
+                help="Review below this score (default 0.50). Reuses cached answers.",
+            )
         if name == "bollocks":
             mode = c.add_mutually_exclusive_group()
             mode.add_argument(
@@ -219,7 +225,7 @@ def _main():
     elif a.cmd == "taste":
         from .taste import assess
 
-        out = assess(data, judge)
+        out = assess(data, judge, bar=a.bar)
     elif a.cmd == "critique":
         out = critique(data, judge, deep=a.deep)
     elif a.cmd == "bollocks" and (a.lines or a.grounded or a.direct_fit):

@@ -19,3 +19,5 @@ Rotate the order of two methods over 16 groups of 33 drafts. Use the first compl
 ## Desk check
 
 The assistant also wrote [12 short examples](taste-desk.json) for a separate blind read. The brief precedes each passage. One project-associated reader is invited to keep, return or abstain on each draft without seeing model output. Keep all cases, exclude abstentions from agreement and publish only permitted ratings. Apply the same prompts and cutoffs without fitting to the reader. The desk examples are outside the headline and news-summary formats. Request digest: `f8c7cb91f291c9b1ee4fba1ad74a4153d036d4e8267d2c6a9d6f6bb39fbef503`.
+
+For another blind reading, show only the brief and text of each desk example, in order. Ask whether the reader would keep the line as written (K), cut or send it back (C), or is unsure (U). Run `python -m study.taste --ratings LETTERS` after recording the twelve letters. This comparison runs locally and writes nothing.

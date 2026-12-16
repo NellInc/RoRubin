@@ -58,6 +58,17 @@ Use `revise` to check finished alternatives against [a brief](examples/revisions
 
 For a test of specific choices use `reader`. Ask about both the rule and the likely mistake. If a passage says nothing about entry, the model may answer “no” to “Can a non-member enter?” simply because it has no evidence. Also ask “Does the text explicitly restrict entry to members?”
 
+### Editorial taste
+
+Run `rorubin taste study/taste-desk.json --cache runs/taste`. The [input file](study/taste-desk.json) is a list. Give each entry a `kind` of `joke` or `prose`, a `context` and the proposed `text`. For a joke, supply the setup or original headline. For prose, supply the brief or reference facts. In Python call `rorubin.taste.assess(items, judge)`.
+
+* **Joke.** Would a reader smile? Can they picture the surprise immediately? The average of those two scores sets the verdict. A third question asks if the joke sounds forced. It objects too often to use as a veto. `forced_review` requires both a weak overall score and a forced score of at least 0.50.
+* **Prose.** Can the piece stand alone? Does it convey the point? Does it sound stitched together? The score averages the first two answers and one minus the third. An accurate brief matters here. A lyrical aside can fail as a news digest.
+
+Below 0.50 the result is `review`. Otherwise it is `no-signal`. Each result includes the text, scores, questions for the editor and whether the individual checks split. A question can appear on an unflagged item. These scores are judgements, not probabilities of publication. The [external tests](study/TASTE.md) cover edited headlines and generated news summaries.
+
+For a more selective read, try `--bar 0.70` or `bar=0.70` in Python. Raising the bar sends more drafts to review. It reuses the same cached decisions. The published comparisons use 0.50.
+
 ### The B\*llocks Test
 
 The [batch instructions](README.md#use-gemini-decision-2) explain how to inspect requests, submit them and read the results. To use a different service, add `--provider` and a versioned name and follow the [adapter instructions](#bring-your-own-decision-api).
