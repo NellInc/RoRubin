@@ -1,0 +1,14 @@
+{
+  "start":"pier",
+  "nodes":{
+    "pier":{"text":"Last crossing. A letter waits beneath the clock.","actions":{
+      "board":{"label":"Board the ferry immediately","to":"deck"},
+      "read":{"label":"Read the letter to verify the address","to":"letter"},
+      "walk":{"label":"Go home","to":"home"}}},
+    "letter":{"text":"The letter asks for a reply.","learn":["address"],"promise":["reply"],"actions":{
+      "post":{"label":"Post a reply","to":"postbox"},"board":{"label":"Board immediately","to":"deck"}}},
+    "postbox":{"fulfil":["reply"],"actions":{"board":{"label":"Board the ferry","to":"deck"}}},
+    "deck":{"text":"Tell the captain the address.","requires":["address"],"end":"win"},
+    "home":{"end":"loss"}
+  }
+}

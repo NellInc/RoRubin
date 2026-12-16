@@ -1,0 +1,88 @@
+# Interfaces and evidence
+
+## Products
+
+See [the kettle brief](examples/kettle.json) and [the payment button](examples/label.json). Each criterion has a field, an operator, a target value, an optional positive weight and an optional boolean `required`. Supported operations are `eq`, `ge`, `le`, literal `contains` and `amount`. The last compares a single currency token including its symbol exactly; it is a copy check, never accounting validation.
+
+The score is the fraction of criterion weight passed. A required failure blocks selection. Missing or ill-typed observations require review. Only a unique highest eligible score is selected. On a two-way tie, an optional judge can advise if both orders agree (at least .65 versus at most .35). Thresholds are conventions, not calibrated confidence levels. Even a unique leader may be inadequate: use mandatory requirements. The `human_review` list travels with the result.
+
+`panel` takes a list of task strings in `lenses`. It withholds candidate IDs, evaluates each pair of eligible evidence packets in both orders per lens, and reports disagreements. Keep identifying text out of the evidence itself. The `unanimous` field requires a win over every rival under every lens. The original weighted `selection` remains separate. Panel cost grows quadratically; shortlist first.
+
+## Text
+
+`rorubin.edit.second_pass(text, protected=[(start,end)])` takes half-open Python character offsets. Backtick code fences, inline code and Markdown quote lines receive limited automatic protection. Protect other quotations manually. Baseline ranking's derived `words` and `signals` use the simpler first-pass rules. `lint` and `revise` use the second pass. Comparisons are literal. Synonyms may evade checks, and words can survive while their meaning changes.
+
+Use [the parcel fixture](examples/revisions.json) for a generator loop. Place required substrings in `keep`. A change to recognised quantities or caveats requires review even when the text is shorter. Optional judge comparisons are limited to unblocked candidates without detected changes to protected details. `critique` splits on blank lines, shares the draft once per batch and asks three short questions per paragraph. Use it on cleared passages. A model score indicates what to inspect, never a factual verification.
+
+## Translation
+
+```sh
+rorubin translate examples/french.json
+rorubin translate examples/french.json --cache runs/fr
+```
+
+Set `from` and `to` to language tags. Supply `segments` with unique string `id`, `source`, `target` and optional `context` such as “railway timetable” or “dialogue between siblings”. Add exact names in a segment's `keep` list. Use `verbatim: true` for intentionally identical strings. A top-level `glossary` maps source terms to lists of acceptable translations.
+
+Offline checks look for changes to quantities, common unit symbols, markup, placeholders, protected strings and terminology, plus inconsistent versions in the same context. A small restriction lexicon covers en, fr, es, de, it, pt, ja, zh and ar. Two narrower checks flag English prohibitions rendered as absence of obligation in French and exclusive age limits rendered as inclusive in Japanese. None of these rules constitutes full language support. Inflection, local number conventions, written-out numbers, unit conversions, legitimate directional marks and special template syntax need review.
+
+With a judge, each nonempty candidate receives separate meaning, coverage and register scores, except for explicitly unchanged verbatim segments. Scores at or above 0.65 prompt review. This is a triage setting. `no-signal` leaves the translation unverified. Use `--fail` to exit 1 on any review item. Original files are never changed.
+
+## Judges
+
+```sh
+rorubin panel examples/kettle.json --cache runs/kettle
+rorubin critique examples/drafts.txt --cache runs/prose
+```
+
+The command prepares missing request files together and exits 2 with their paths. Read each before sending. The digest pins bytes; it does not confer permission. For an authorised Cloud project with Vertex AI enabled, set up Application Default Credentials and install the optional dependencies in your environment:
+
+```sh
+python -m pip install google-auth requests
+python -m rorubin.vertex "runs/kettle/$DIGEST.request" --project "$PROJECT" --sha256 "$DIGEST"
+rorubin panel examples/kettle.json --cache runs/kettle
+```
+
+Here DIGEST is the reviewed filename stem and PROJECT is the authorised project ID. The explicit submission may incur charges. There is no paid fallback, quota discovery or automatic retry. The endpoint is a preview interface. The sender does not validate credits. The cache is a private record of requests and responses. Provider prompt-cache hits are separate and unverified. Do not trust third-party caches.
+
+### Batch planning
+
+RoRubin collapses exact duplicate questions within one context, keeps their original positions and shares common material once per request. It budgets the actual serialised UTF-8 including JSON escaping and question IDs. The planner targets 198,000 bytes and at most 1,000 questions. It fills count-limited batches sequentially, otherwise balances large questions across a lower bound on the required batches, adding bins when necessary. A single oversized item or context must be split by the caller. Independent players share a turn; dependent turns wait for their observations. Decisions are restored by ID, never by response order. Repeated identical scores constitute one observation.
+
+`rorubin.batch.stats(prompts, context)` returns counts, bytes and digests without a provider. Translation reports include this preview by default. In the [mixed-width test](tests/test_translation.py), 10,000 unique questions fit ten requests, using 98.2% of the byte budget. This measures packing efficiency on one fixture. Tokenisation, network throughput and model quality require separate measurements.
+
+To supply another judge, pass a function as `judge` to the library. It receives a dictionary with `input` and `questions` keyed by ID, each with `instructions`. Return a mapping from the same IDs to `{"noul": 0.8}` style records. Scores must be finite numbers in [0,1]. A score answers the specific question, so high can mean a defect or a desirable action. Check task direction. The local token model is intended only for action labels. Its example training set has four samples and ignores persona goals.
+
+## Games and other interactive products
+
+```sh
+mkdir -p runs
+rorubin play examples/ferry.json --random --seeds 12 > runs/paths.json
+rorubin replay examples/ferry.json runs/paths.json
+rorubin play examples/ferry.json --local examples/local.json > runs/local.json
+python -c 'import json; print(json.dumps(json.load(open("runs/paths.json"))["traces"][0]))' > runs/one.json
+rorubin test runs/one.json > runs/test_recorded.py
+PYTHONPATH=examples python -m unittest discover -s runs
+```
+
+The generated test imports your trusted `adapter.factory` and checks the recorded sequence against the **current** implementation. Select traces that represent intended behaviour before freezing them. A bug trace is a reproduction, not an acceptance test until its expected outcome is corrected. Replay compares all supplied observations; unobserved state can drift. The first mismatch includes its reproducing prefix. The graph auditor uses breadth-first history search to find shortest witnesses, with a 20,000-signature limit.
+
+A game factory returns a fresh object with `reset(seed)`, `observe()` and `act(action_id)`. Observations use string `state`, optional `text`, `actions` mapping IDs to labels and optional terminal `end` such as `win` or `loss`. The first-listed policy uses insertion order. Random policy seeds are shared across profiles for comparison. Only a goal-conditioned judge interprets personality text. For that mode supply `--cache runs/judge --profiles profiles.json` where the file maps profile names to goals. The judge receives scene text, action labels, a short action history and the goal. Missing observations, illegal actions and unexpected terminal choices fail the run. The step limit is reported separately from successful completion.
+
+Graph nodes may include `learn`, `forget`, `requires`, `promise` and `fulfil` lists. A fact and its `!`-prefixed negation are contradictory. Requirements are checked on entry. Distinguish characters by naming facts, e.g. `pilot:address`. A repeated destination is a review signal. The checker has no implicit language understanding. Use [the ferry](examples/ferry.json) as a deliberately failing control.
+
+### Engine probes
+
+Run only trusted local projects and binaries. These probes execute actual engine scripts, with dummy audio and headless video, no desktop input, and a fresh temporary session for each action prefix. They execute cooperative logic rather than visual clicks. Engines may create ordinary project caches. Keep production saves separate; a temporary directory is not a sandbox. Use a bounded test project that exits after writing its state.
+
+```sh
+python examples/probe.py godot /absolute/path/to/godot
+python examples/probe.py renpy /absolute/path/to/renpy.sh
+```
+
+The adapter passes `RORUBIN_SESSION` and `RORUBIN_SEED`. A cooperating project reads the move list in `input.json`, executes it, writes `state.json` and exits. See [Godot](examples/godot/signal.gd) and [Ren'Py](examples/renpy/game/script.rpy). Tested on macOS with Godot 4.7.2 and Ren'Py 8.6.2. Long playthroughs should use a persistent adapter through the Python interface to avoid repeated startup.
+
+### Visual and accessibility evidence
+
+`rorubin compare old.json new.json` takes two **individual** traces with matching seeds and moves. Attach a rectangular 8-bit grayscale matrix as `frame` to each aligned observation. The result reports changed pixels, mean absolute error and changed state fields. It does not decide whether a changed image is an improvement. `rorubin access controls.json` accepts a list of objects with name, interactive, keyboard, clipped, optional large flag, and optional fg/bg RGB triples. Contrast screening uses 4.5:1 or 3:1 for declared large text. It cannot verify keyboard navigation or certify accessibility without runtime evidence.
+
+Use `--fail` with lint, audit, access or compare for a nonzero exit on findings. Keep editorial signals advisory until calibrated with the intended audience.

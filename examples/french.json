@@ -1,0 +1,45 @@
+{
+  "from": "en",
+  "to": "fr",
+  "glossary": {
+    "library": [
+      "bibliothèque"
+    ]
+  },
+  "segments": [
+    {
+      "id": "map",
+      "source": "The library is on your left.",
+      "target": "La librairie est à gauche.",
+      "context": "Public lending service"
+    },
+    {
+      "id": "basket",
+      "source": "Total: €1,250.50 for {name}",
+      "target": "Total : 1 250,50 € pour {name}"
+    },
+    {
+      "id": "invoice",
+      "source": "Total: €1,250.50 for {name}",
+      "target": "Total : 1 250,50 € pour {name}"
+    },
+    {
+      "id": "notice",
+      "source": "You must not close the window.",
+      "target": "Vous n’êtes pas obligé de fermer la fenêtre."
+    },
+    {
+      "id": "reminder",
+      "source": "Call Maya at 17:00, {name}.",
+      "target": "Appelez Maia à 19:00, {user}.",
+      "keep": [
+        "Maya"
+      ]
+    },
+    {
+      "id": "rain",
+      "source": "It’s pouring outside.",
+      "target": "Il pleut des cordes dehors."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+ "start":"platform",
+ "nodes":{
+   "platform":{"text":"A lift and a stairway lead to the library.","actions":{
+     "stairs":{"label":"Climb the stairs","to":"landing"},
+     "lift":{"label":"Take the lift","to":"library"}}},
+   "landing":{"text":"A reading room opens on the left.","actions":{
+     "enter":{"label":"Browse first editions","to":"library"},
+     "back":{"label":"Go back","to":"platform"}}},
+   "library":{"end":"win"}
+ }
+}

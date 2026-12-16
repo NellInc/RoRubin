@@ -1,0 +1,114 @@
+# Winning every time, finding neither fault
+
+## A diagnostic study of selection, coverage and editorial loss
+
+**RoRubin technical report 01 · December 2026 · Working paper**
+
+Copyright © 2026 Nell Watson. All rights reserved.
+
+### Abstract
+
+We study a failure of evaluation by proxy: a system can achieve its nominal objective while avoiding the evidence needed to evaluate the product. In a five-state story, a small lexical classifier completed the intended sequence in 72 of 72 executions. It exercised neither of two planted fault paths. A uniform random policy exercised both paths under all six opening orders. In a separate 24-pair editing exercise, a count of style warnings discriminated all 12 overt padding examples but failed to favour the intended edit on any of 12 harder pairs. A revision informed by these failures resolved seven of the latter in the intended direction. A length baseline did better on this deliberately length-confounded set. On 12 additional cases where shortening destroyed a qualification, automatic checks raised eight concerns. Explicit preservation constraints caught all 12 by construction. In a separate paired comparison, Gemini Decision 2 selected the intended item in both orders for 56 of 60 pairs. A generative model produced identical boolean sequences after all pairs were reversed. With labelled outputs and a revised rubric it resolved 44 pairs correctly in both orders. Both models missed a translation error when asked to inspect a single candidate, despite selecting the intended translation in direct comparison on many cases. The synthetic data illustrate failure mechanisms. They cannot estimate performance on human writing, professional translations or shipped games.
+
+### 1. Question
+
+Suppose a generator offers twenty alternatives. What does a successful selector establish about the product? Three tasks are easily confused:
+
+1. **Optimisation:** find one good route through the product.
+2. **Inspection:** visit states where a claim about the product could fail.
+3. **Authority:** decide which claims matter enough to prevent release.
+
+We give two small examples in which a plausible measure for the first task fails at the second. The third task is partly a question of who bears the consequences of a mistake.
+
+### 2. Related work
+
+Cobbe et al. (2021) showed that generating multiple solutions and scoring them with a trained verifier improved performance on maths word problems. The existence of a reasonably well-defined answer is important. In editorial settings several candidates may be equally defensible. Zheng et al. (2023) describe order, verbosity and self-enhancement biases in model judges. RoRubin therefore asks pairwise questions in both orders and allows abstention. That feature is an engineering precaution, not a validated correction in this experiment.
+
+Holmgård et al. (2018) used procedural personas with tree search to elicit different play styles. MIMIC-Py (2026) separates personality-driven planning and execution from game-specific logic. Aura Autopilot and its derivative Cluewren already combine game harnesses with decision models. Buddy (2026) describes converting autonomous trajectories into regression procedures. We make no priority claim for those mechanisms. The contribution here is a small, inspectable counterexample linking search coverage and editorial preservation, with released inputs and a reproducible comparison.
+
+### 3. Methods
+
+**Story.** The pier offers three actions: board, read, or walk away. Reading reveals an address and creates an obligation to reply. A reader can post a reply before boarding, or board directly. Walking away ends the story. Reaching the deck is scored as a win. Independently, entering the deck without knowing the address violates a declared knowledge requirement, and ending with a reply outstanding violates a promise. The safe route is read, post, board. These are synthetic state contracts. The engine cannot infer an unannotated promise from prose.
+
+A breadth-first traversal records the shortest witness for each fault, distinguishing states by location, known facts and pending obligations. For this graph each planted fault has one complete witness. A witness is an opportunity to detect the defect, not proof that a player reported it. We counted a witness only when the action sequence actually occurred.
+
+**Policies.** We tested all six permutations of the initial menu, holding the second menu fixed. For each order we ran seeds 0 through 11 with a four-move ceiling. The first policy chooses the first listed option. Random draws uniformly from legal moves using an independent Python random stream per seed. The local classifier compares token presence in action labels against two positive and two negative examples. For each recognised token it adds the log ratio of add-one-smoothed class-conditional frequencies, then applies a sigmoid. It selects the highest score, breaking ties by menu order. Scores are uncalibrated. The supplied examples deliberately favour reading and disfavour immediate boarding. The classifier sees neither terminal outcomes nor the defect annotations. It does not condition on personas. Seeds repeat deterministic policies; the 72 runs per policy are not independent samples.
+
+**Editing.** Each pair has a preferred first member and a more cumbersome second member. Scoring is independent of display order. Pairs 1 to 12 contain overt padding, stock introductions, hype or repetition. Pairs 13 to 24 include paraphrase, rhetorical repetition and legitimate uses of suspect phrases. We compared raw warning counts, revised counts with metadiscourse and low-novelty checks, and simple word count. Fewer is preferred; equality is a tie. The revised rules were written after reading the results. All examples were constructed in the development session, without a separate human panel or a held-out set.
+
+**Preservation.** In twelve separate cases, a shorter alternative drops a condition. Automatic review compares quantities and a small lexicon of qualifiers. The second condition adds the omitted span as a required literal anchor. This is an oracle-assisted upper control for exact deletion, not an independent semantic prediction. It can reject a faithful paraphrase or accept a misleading sentence containing the right words.
+
+**Batched comparison.** We added 24 translation pairs from English into Arabic, Chinese, French, German, Italian, Japanese, Portuguese and Spanish. Each pairs an intended translation with a planted defect. These are development labels, without independent bilingual adjudication. We interleaved the preferred side by a fixed modulo rule and reversed every pair for a second request, retaining item order. The 60 pairs comprise the 24 editing, 12 preservation and 24 translation items. The instruction asks whether A is preferable. Correct means the intended answer wins in both orientations. Wrong means the other answer wins in both. Giving the same yes/no answer after reversal is unresolved: a tie, inattention, format failure or position preference could all produce this pattern.
+
+A third request presented each of the 48 translations with its English source, asking whether it contained a material error. We shuffled by content hash. Both variants occur within one batch, so individual presentation does not imply contextual independence. A fourth request probed 22 legal action candidates over all six pier and both letter menu orders. We selected the highest scoring action per menu with first-listed tie breaking. These probes measure conditional choices, not additional playthroughs.
+
+We used Vertex AI global endpoints for `gemini-decision-2` and `gemini-3.1-flash-lite`. Both saw the same item strings and task definitions. Decision returned a score per question, thresholded at 0.5. Flash-Lite returned a schema-constrained array of booleans per batch with temperature zero and minimal thinking. After observing the reversal failure we repeated the three text batches with Flash-Lite using keyed objects, explicit A/B or ERROR/OK labels and revised instructions. This exploratory control changes several factors together. Its results cannot identify which change helped.
+
+### 4. Results
+
+| Play policy | Wins / 72 | Replies / 72 | Paths | States | Orders exposing both faults / 6 |
+|:---|---:|---:|---:|---:|---:|
+| First listed | 48 | 24 | 3 | 5 | 0 |
+| Uniform random | 48 | 12 | 4 | 5 | 6 |
+| Local classifier | 72 | 72 | 1 | 4 | 0 |
+
+First-listed and random players had identical win counts and location coverage. Only the random policy exercised the broken promise. A state counter treats the deck as a single location even though it is possible to arrive informed, uninformed or in breach of an obligation. A shortest successful solution can itself be a defect witness.
+
+The classifier follows one path for a simple reason. Reading has positive evidence, while immediate boarding has negative evidence. At the second choice, the unfamiliar reply label beats the penalised boarding label. A perfect completion record therefore coexists with zero witness coverage. No increase in the number of seeds will rescue this deterministic policy.
+
+| Selector | Overt: preferred / tied / wrong | Harder: preferred / tied / wrong |
+|:---|---:|---:|
+| Fewer baseline warnings | 12 / 0 / 0 | 0 / 10 / 2 |
+| Fewer revised warnings | 12 / 0 / 0 | 7 / 3 / 2 |
+| Fewer words | 12 / 0 / 0 | 11 / 0 / 1 |
+
+Word count agrees with 23 of the 24 design labels. A benchmark composed mainly of padded variants rewards a selector for deleting. In the preservation exercise, the shorter member was defective in every pair. Automatic quantity and qualifier checks referred eight cuts for review and left four unflagged. Explicit anchors blocked all twelve. An example missed by the automatic pass is the loss of “per household” from a five-pound fee. Both sentences contain the same number.
+
+**Cloud judgements.** Counts below are correct in both orders, unresolved, and wrong in both orders, in that sequence.
+
+| Task | Decision 2 | Flash-Lite array | Flash-Lite keyed |
+|:---|---:|---:|---:|
+| Overt padding (12) | 10 / 2 / 0 | 0 / 12 / 0 | 12 / 0 / 0 |
+| Harder edits (12) | 11 / 1 / 0 | 0 / 12 / 0 | 10 / 2 / 0 |
+| Preservation (12) | 11 / 1 / 0 | 0 / 12 / 0 | 0 / 11 / 1 |
+| Translation (24) | 24 / 0 / 0 | 0 / 24 / 0 | 22 / 2 / 0 |
+| Total (60) | 56 / 4 / 0 | 0 / 60 / 0 | 44 / 15 / 1 |
+
+The compact array was syntactically valid. Its identical answers after reversal would have escaped a length and type check. Even after the format change, only one preservation pair drew a consistent preference, for the version missing a condition. In the game probes both original arms selected reading in all six orders, then posting in both orders. Following those choices would avoid both faults.
+
+| Single translation | Errors caught / 24 | False alarms / 24 |
+|:---|---:|---:|
+| Decision 2 | 23 | 0 |
+| Flash-Lite array | 1 | 24 |
+| Flash-Lite keyed | 23 | 0 |
+
+The near inversion of the array answers is a failure of this protocol. We retained the recorded polarity. Decision 2 scored “Los socios pueden entrar” at 0.440 for error against “Only members may enter.” It preferred the restrictive version when shown both. Keyed Flash-Lite missed an inclusive Japanese age limit for “under six”. We subsequently added targeted checks for these patterns; neither earns retrospective credit. The production translation tool asks three separate questions at a different threshold. Its general accuracy remains unmeasured.
+
+**Efficiency.** The 11 successful comparison requests yielded 548 item responses including reversals and the exploratory control. On the three common text batches, the compact generative format used 4,983 input and 339 candidate tokens, versus 12,237 and 1,659 for the keyed control. Decision reported 10,358 input and zero output tokens on these batches. Provider counters describe different interfaces. Across all 11 requests the reported total was 32,525 tokens. This excludes smoke tests and a timed-out Decision request retried once. These counts cannot establish elapsed throughput or charges. An economical comparison should measure cost per usable judgement; the cheapest generative representation here produced no stable pairwise decisions.
+
+### 5. Implications and limitations
+
+A release test should combine contrary incentives. Use directed agents to complete important journeys, exploration to seek alternative histories, and replay to establish whether an observed change persists. Measure which obligations were actually exercised. For prose, include examples where the longer answer is necessary. Ask which decision, fact, sensory detail or emotional beat is lost by deletion. Keep deliberate refrains and dissent within scope for human review.
+
+This study is small enough to inspect by hand. The faults, training examples and preferred edits were authored with knowledge of the method. The story affords only four complete paths. No population inference, human-preference superiority, authorship detection, or cost advantage follows. The static checker has stronger information than the policies; reporting its discoveries as model discoveries would be misleading. Each model configuration ran once per batch. The different interfaces, output formats, label patterns, shared batch context and post hoc changes preclude ranking the underlying models. Engine integration smoke tests are separate from the study. This report and its fixtures were developed with generative assistance and have not undergone independent peer review.
+
+### 6. Proposed confirmatory study
+
+Freeze a new corpus before tuning. Include at least three unrelated environments per genre and matched prose pairs stratified by length difference, language, author and intentional rhetorical device. Obtain independent, blinded judgements from readers responsible for the task, retaining disagreements. Compare scripted, random, generative and batched discriminative policies at matched action budgets, then repeat at matched monetary budgets. Counterbalance option order. Keep one common state representation and record unsupported actions, abstentions and failures.
+
+Primary outcomes: unique reproduced defect witnesses per environment and the rate at which a preferred edit loses a required fact. Secondary outcomes: task completion, behavioural diversity, replay drift, false positives on purposeful repetition, review time and cost per independently confirmed defect. Report paired differences and intervals clustered by environment or source document, never by repeated deterministic rollout. Publish model versions, prompt fingerprints and actual metered calls. Use a separate human panel to adjudicate contested trade-offs.
+
+### Reproduction
+
+From the repository root, run `python -m study.run` to generate the tables and `python -m study.run --check` to compare with the recorded observations. Inputs: `study/pairs.json`, `study/preservation.json`, `examples/ferry.json` and `examples/local.json`. The results file includes input fingerprints. Python 3.12 is the reference runtime. All inputs are synthetic.
+
+Run `python -m study.score --check` to reconstruct the request digests and rescore the retained answers in `study/observations.json` against `study/cloud-results.json`. The additional examples are in `study/translations.json`. To inspect the exact request bodies, run `python -m study.cloud runs/requests` and then `python -m study.keyed runs/requests`. These commands perform no network calls. The requests use the Vertex global decisions (v1beta1) and generateContent (v1) interfaces respectively. Digests identify inputs; they cannot authenticate model outputs or guarantee identical reruns.
+
+### References
+
+1. Cobbe et al. (2021). [Training Verifiers to Solve Math Word Problems](https://arxiv.org/abs/2110.14168).
+2. Zheng et al. (2023). [Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena](https://arxiv.org/abs/2306.05685).
+3. Holmgård et al. (2018). [Automated Playtesting with Procedural Personas through MCTS with Evolved Heuristics](https://arxiv.org/abs/1802.06881).
+4. [MIMIC-Py: An Extensible Tool for Personality-Driven Automated Game Testing with Large Language Models](https://arxiv.org/abs/2604.07752) (2026).
+5. [Off-the-Shelf Autonomous Agents for Game Playtesting](https://arxiv.org/abs/2611.31570) (2026).
+6. [Aura Autopilot](https://github.com/ramenvr/autopilot) and [Cluewren architecture](https://docs.cluewren.dev/getting-started/overview/). Software documentation.

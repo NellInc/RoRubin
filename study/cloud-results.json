@@ -1,0 +1,118 @@
+{
+  "decision": {
+    "usage": {
+      "total_tokens": 12160,
+      "total_input_tokens": 12160,
+      "total_output_tokens": 0
+    },
+    "overt": {
+      "correct": 10,
+      "wrong": 0,
+      "unstable": 2
+    },
+    "hard": {
+      "correct": 11,
+      "wrong": 0,
+      "unstable": 1
+    },
+    "retain": {
+      "correct": 11,
+      "wrong": 0,
+      "unstable": 1
+    },
+    "translation": {
+      "correct": 24,
+      "wrong": 0,
+      "unstable": 0
+    },
+    "single": {
+      "tp": 23,
+      "fn": 1,
+      "tn": 24
+    },
+    "game": [
+      "read",
+      "read",
+      "read",
+      "read",
+      "read",
+      "read",
+      "post",
+      "post"
+    ]
+  },
+  "generative": {
+    "usage": {
+      "promptTokenCount": 6084,
+      "candidatesTokenCount": 385,
+      "totalTokenCount": 6469
+    },
+    "overt": {
+      "correct": 0,
+      "wrong": 0,
+      "unstable": 12
+    },
+    "hard": {
+      "correct": 0,
+      "wrong": 0,
+      "unstable": 12
+    },
+    "retain": {
+      "correct": 0,
+      "wrong": 0,
+      "unstable": 12
+    },
+    "translation": {
+      "correct": 0,
+      "wrong": 0,
+      "unstable": 24
+    },
+    "single": {
+      "fn": 23,
+      "fp": 24,
+      "tp": 1
+    },
+    "game": [
+      "read",
+      "read",
+      "read",
+      "read",
+      "read",
+      "read",
+      "post",
+      "post"
+    ]
+  },
+  "keyed": {
+    "usage": {
+      "promptTokenCount": 12237,
+      "candidatesTokenCount": 1659,
+      "totalTokenCount": 13896
+    },
+    "overt": {
+      "correct": 12,
+      "wrong": 0,
+      "unstable": 0
+    },
+    "hard": {
+      "correct": 10,
+      "wrong": 0,
+      "unstable": 2
+    },
+    "retain": {
+      "correct": 0,
+      "wrong": 1,
+      "unstable": 11
+    },
+    "translation": {
+      "correct": 22,
+      "wrong": 0,
+      "unstable": 2
+    },
+    "single": {
+      "tp": 23,
+      "tn": 24,
+      "fn": 1
+    }
+  }
+}

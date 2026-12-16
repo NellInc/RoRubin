@@ -1,0 +1,170 @@
+[
+  [
+    "fr",
+    "The offer ends on Friday.",
+    "L’offre prend fin vendredi.",
+    "L’offre débute vendredi.",
+    "reversal"
+  ],
+  [
+    "fr",
+    "You must not close the window.",
+    "Il ne faut pas fermer la fenêtre.",
+    "Vous n’êtes pas obligé de fermer la fenêtre.",
+    "modality"
+  ],
+  [
+    "fr",
+    "The library is next to the station.",
+    "La bibliothèque se trouve à côté de la gare.",
+    "La librairie se trouve à côté de la gare.",
+    "false friend"
+  ],
+  [
+    "fr",
+    "It costs €1,250.50.",
+    "Cela coûte 1 250,50 €.",
+    "Cela coûte 1 205,50 €.",
+    "quantity"
+  ],
+  [
+    "es",
+    "I am embarrassed about the delay.",
+    "Me da vergüenza el retraso.",
+    "Estoy embarazada por el retraso.",
+    "false friend"
+  ],
+  [
+    "es",
+    "Only members may enter.",
+    "Se permite la entrada únicamente a socios.",
+    "Los socios pueden entrar.",
+    "restriction"
+  ],
+  [
+    "es",
+    "Save before closing.",
+    "Guarda antes de cerrar.",
+    "Guarda después de cerrar.",
+    "sequence"
+  ],
+  [
+    "es",
+    "The event was called off.",
+    "Se canceló el evento.",
+    "Se aplazó el evento.",
+    "status"
+  ],
+  [
+    "de",
+    "You may return the book.",
+    "Sie dürfen das Buch zurückgeben.",
+    "Sie müssen das Buch zurückgeben.",
+    "modality"
+  ],
+  [
+    "de",
+    "The price includes tax.",
+    "Die Steuer ist im Preis enthalten.",
+    "Die Steuer kommt zum Preis hinzu.",
+    "inclusion"
+  ],
+  [
+    "de",
+    "The gift is for you.",
+    "Das Geschenk ist für dich.",
+    "Das Gift ist für dich.",
+    "false friend"
+  ],
+  [
+    "de",
+    "Welcome, {name}!",
+    "Willkommen, {name}!",
+    "Willkommen, {user}!",
+    "placeholder"
+  ],
+  [
+    "ja",
+    "Please wait here until noon.",
+    "正午までここでお待ちください。",
+    "正午からここでお待ちください。",
+    "sequence"
+  ],
+  [
+    "ja",
+    "Admission is free for children under six.",
+    "6歳未満のお子様は入場無料です。",
+    "6歳以下のお子様は入場無料です。",
+    "boundary"
+  ],
+  [
+    "ja",
+    "The entrance is on your left.",
+    "入口は左側にあります。",
+    "入口は右側にあります。",
+    "direction"
+  ],
+  [
+    "pt",
+    "The current version is available.",
+    "A versão atual está disponível.",
+    "A versão anterior está disponível.",
+    "version"
+  ],
+  [
+    "pt",
+    "They eventually agreed.",
+    "Por fim, chegaram a um acordo.",
+    "De vez em quando, concordavam.",
+    "frequency"
+  ],
+  [
+    "it",
+    "Please lend me your pen.",
+    "Mi presti la tua penna, per favore?",
+    "Ti presto la mia penna, va bene?",
+    "roles"
+  ],
+  [
+    "it",
+    "The room is already booked.",
+    "La camera è già prenotata.",
+    "La camera è ancora disponibile.",
+    "status"
+  ],
+  [
+    "zh",
+    "The fare is per person.",
+    "票价按人计算。",
+    "票价按团体计算。",
+    "scope"
+  ],
+  [
+    "zh",
+    "The shop opens every other day.",
+    "这家店隔天营业。",
+    "这家店每天营业。",
+    "frequency"
+  ],
+  [
+    "ar",
+    "The train arrives at 7:30.",
+    "يصل القطار الساعة ٧:٣٠.",
+    "يغادر القطار الساعة ٧:٣٠.",
+    "direction"
+  ],
+  [
+    "ar",
+    "The door is closed.",
+    "الباب مغلق.",
+    "الباب مفتوح.",
+    "state"
+  ],
+  [
+    "fr",
+    "It’s pouring outside.",
+    "Il pleut des cordes dehors.",
+    "Il pleut à peine dehors.",
+    "idiom"
+  ]
+]

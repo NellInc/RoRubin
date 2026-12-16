@@ -1,0 +1,15 @@
+{
+  "brief":"Pick a label for the final button on a booking screen. The card is charged immediately.",
+  "human_review":["Does the customer know when the charge occurs?"],
+  "criteria":[
+    {"field":"text","op":"amount","value":"£14","required":true},
+    {"field":"words","op":"le","value":6},
+    {"field":"signals","op":"le","value":0},
+    {"field":"readable","op":"eq","value":true,"required":true}
+  ],
+  "candidates":{
+    "a":{"text":"Unlock the full potential of your trip","readable":true},
+    "b":{"text":"Pay £14 now","readable":true},
+    "c":{"text":"Confirm £14"}
+  }
+}

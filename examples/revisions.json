@@ -1,0 +1,10 @@
+{
+  "brief":"A delivery estimate. Keep the exception and the customer's deadline.",
+  "original":"It is important to note that your parcel may arrive by 17:00 unless the ferry is cancelled.",
+  "keep":["unless the ferry is cancelled"],
+  "candidates":{
+    "short":"Arrives today.",
+    "slick":"Your parcel will arrive by 17:00 unless the ferry is cancelled.",
+    "plain":"Your parcel may arrive by 17:00 unless the ferry is cancelled."
+  }
+}

@@ -1,0 +1,15 @@
+{
+ "brief":"Choose a kettle for a shared kitchen",
+ "lenses":["Can the early shift make tea without disturbing a nearby call?","Can someone boil a litre within three minutes?"],
+ "human_review":["Can someone with reduced grip pour without lifting the whole kettle?"],
+ "criteria":[
+   {"field":"auto_off_verified","op":"eq","value":true,"required":true},
+   {"field":"decibels","op":"le","value":65,"weight":2},
+   {"field":"seconds_per_litre","op":"le","value":180}
+ ],
+ "candidates":{
+   "quick":{"auto_off_verified":false,"seconds_per_litre":90,"decibels":61},
+   "quiet":{"auto_off_verified":true,"seconds_per_litre":200,"decibels":57},
+   "plain":{"auto_off_verified":true,"seconds_per_litre":160,"decibels":72}
+ }
+}
