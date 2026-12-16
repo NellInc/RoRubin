@@ -101,7 +101,13 @@ def _main():
             if name == "play":
                 g.add_argument("--local", type=Path)
         if name == "taste":
-            c.add_argument(
+            taste_mode = c.add_mutually_exclusive_group()
+            taste_mode.add_argument(
+                "--voice",
+                choices=["watson"],
+                help="Read the text as the next sentence of a personal essay.",
+            )
+            taste_mode.add_argument(
                 "--bar",
                 type=float,
                 help="Review below this score (default 0.50). Reuses cached answers.",
@@ -223,9 +229,14 @@ def _main():
     elif a.cmd == "access":
         out = accessible(data)
     elif a.cmd == "taste":
-        from .taste import assess
+        if a.voice:
+            from .voice import review as voice_review
 
-        out = assess(data, judge, bar=a.bar)
+            out = voice_review(data, judge)
+        else:
+            from .taste import assess
+
+            out = assess(data, judge, bar=a.bar)
     elif a.cmd == "critique":
         out = critique(data, judge, deep=a.deep)
     elif a.cmd == "bollocks" and (a.lines or a.grounded or a.direct_fit):

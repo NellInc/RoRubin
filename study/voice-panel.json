@@ -1,0 +1,710 @@
+[
+  {
+    "path": "/blog/how-to-make-the-metaverse-cool/",
+    "published": "2022-12-08",
+    "legacy": "2022-12-08",
+    "context_matches": true,
+    "context_sha": "3bcf6d12ba89d08f997211f82bb2d85d92cc99c0350c94019fefc76d13b9c7c1",
+    "line_sha": "ad34507fa1e8ca7a84fc13da12b8417f5139d51f743987176772f4885d7669a4",
+    "split": "dev",
+    "alternatives": [
+      "Such immersive spaces offer an exciting new dimension to the fan experience.",
+      "It’s the first film set on which even the extras are optional extras."
+    ]
+  },
+  {
+    "path": "/blog/dialog-and-dialectics/",
+    "published": "2022-12-03",
+    "legacy": "2022-12-03",
+    "context_matches": false,
+    "context_sha": "9d631531417427987f4bfa6ebfeac273ffdbe58c6153183f1f484a64ec85ce88",
+    "line_sha": "c7d5da1f0bd8c952da791245373ee74c2f71303117fddb747c87ddcc9033dfa7",
+    "split": "test",
+    "alternatives": [
+      "This opens up a whole new world of possibilities for how we interact with information.",
+      "One can only imagine how many pixels a thousand words will be worth by then."
+    ],
+    "extra": {
+      "context_sha": "56a911ab983ab2e4800e95b7d0e727ae3fd8fd82de2448b17da30da9c4758b24",
+      "line_sha": "bbb0721fe72bc2aec6b95f141acaac8c4f4d13804f01d2476b1b0d1c320d8f01",
+      "context_matches": false
+    }
+  },
+  {
+    "path": "/blog/ai-logistics-and-waste/",
+    "published": "2022-10-21",
+    "legacy": "2022-10-21",
+    "context_matches": true,
+    "context_sha": "b28b75e08dc8716b982f658712f6e06948670fc47ffc97bb8ffe3229474755dc",
+    "line_sha": "a847ecf91fec609cc2237d771520b8355a238f00844867b4794ff72eb0eee849",
+    "split": "test",
+    "alternatives": [
+      "It is a double-edged sword in an increasingly complex world.",
+      "Even the cloud has to call in sick on occasion."
+    ],
+    "extra": {
+      "context_sha": "6cdfbadb43e0efb6bae91bcb4dcf79cf62ef0105c5fba5157432fe0c50fbb8b8",
+      "line_sha": "3d913dc85a98f4d702ee23cf67cd464b82350baa34f66c2d5949205867227b6f",
+      "context_matches": false
+    },
+    "desk": [
+      "B",
+      0
+    ]
+  },
+  {
+    "path": "/blog/cognitive-congruence/",
+    "published": "2022-10-21",
+    "legacy": "2022-10-21",
+    "context_matches": false,
+    "context_sha": "815e84869b31aa25aecb1e77eddc3f9dbf3d76e68037876af7d0c4eacc0154c6",
+    "line_sha": "028683db57d07d04881910bdfa6e622ee3ee3c5f57b6ea87c92a99483bd9a406",
+    "split": "dev",
+    "alternatives": [
+      "As these technologies evolve, personal privacy must remain at the heart of the conversation.",
+      "One hopes the thought police will at least have the decency to validate parking."
+    ]
+  },
+  {
+    "path": "/blog/conjurors-of-content/",
+    "published": "2022-10-21",
+    "legacy": "2022-10-21",
+    "context_matches": false,
+    "context_sha": "77671e14aa9db8e1bc11182583498ac8f52ba58635ffa20c5514d64d26f7603f",
+    "line_sha": "cc76e7cad729d8b47ad6032455c522b2cd1522c62a94ef23896a4031a5bd8943",
+    "split": "test",
+    "alternatives": [
+      "The real opportunity lies in finding the right tool for the right problem.",
+      "I suppose the peanut will have to put in for a transfer to the cloud."
+    ],
+    "extra": {
+      "context_sha": "2eece84dc9c2419021ac0a08da22630de19bfb7376543d8435b59469638c088d",
+      "line_sha": "8692235ca42a05caab4fa7bdf163d34ea68f48282da12ab1085ac613aaf51265",
+      "context_matches": false
+    }
+  },
+  {
+    "path": "/blog/perception-and-conception/",
+    "published": "2022-10-21",
+    "legacy": "2022-10-21",
+    "context_matches": false,
+    "context_sha": "fadfefc214bd40c9e3e82b443387c5815723ca266b48a4ed3de795937c3c0ec0",
+    "line_sha": "b14b1690d5a8c662696dec0f23d3e17a62a3a8e6e9f417fffb47338276e04ccd",
+    "split": "test",
+    "alternatives": [
+      "The ability to see is a critical enabler of a broad range of industrial applications.",
+      "The visually challenged conveyor belt has yet to see the funny side of this."
+    ],
+    "extra": {
+      "context_sha": "18d934f3ccbf1e75114dca3d982f05ca19a21cc708294681c1ff4f9bd978b48f",
+      "line_sha": "dba794d9b0a51fd6a7ebf2d6d9d2d0048b771445f227e00ec35407a3ec71abb7",
+      "context_matches": false
+    }
+  },
+  {
+    "path": "/blog/an-ensomatic-moment/",
+    "published": "2022-02-02",
+    "legacy": "2022-02-02",
+    "context_matches": false,
+    "context_sha": "3356017a22636999814bffcdadc3b2cde4dc35d1e8c844cc59bef69d0caf39c8",
+    "line_sha": "7e05c869d4206ce8b7d1ce91b4e97dce50caa2f955800b62b9a8effd718c640b",
+    "split": "dev",
+    "alternatives": [
+      "Each leaves an indelible mark on the way we see ourselves and our place in the world.",
+      "Evidently the universe has found the reset button and is sitting on it."
+    ]
+  },
+  {
+    "path": "/blog/an-open-offer-to-rockstar/",
+    "published": "2021-11-21",
+    "legacy": "2021-11-21",
+    "context_matches": true,
+    "context_sha": "409b7c20a2dc0a663d3ca665d0e0c640e2879516a9cf3b77a6e931895be3e268",
+    "line_sha": "5064f287404b299c59a3cac2dc74f3007cf8c61f66f16885c93f3b80b18e05a0",
+    "split": "test",
+    "alternatives": [
+      "In the long run, authenticity and originality will always be your greatest assets.",
+      "There is, after all, no venture capital in a very short horizon."
+    ],
+    "extra": {
+      "context_sha": "d10d194dce835736af715fadf48e617b25fb14fa3fbccbe872311b69012129f0",
+      "line_sha": "da94506d8f1c655d1e03dd82db53ef9df7a6daae871981a725b7b065cb626f45",
+      "context_matches": false
+    },
+    "desk": [
+      "E",
+      0
+    ]
+  },
+  {
+    "path": "/blog/busting-biases/",
+    "published": "2021-11-02",
+    "legacy": "2021-11-02",
+    "context_matches": false,
+    "context_sha": "4f0c7451df1f7ef678409dfd3d76a175732f3ed03ffa4cf3342d2f3f9b1411c7",
+    "line_sha": "fc63b5d0017ca6f30ee970b2e06048fd3529719e252e35b75e583ba2d725cc05",
+    "split": "test",
+    "alternatives": [
+      "It is important to be mindful of the nuances of the particular context in which we use it.",
+      "It is a word with a marked preference for turning up in statistics."
+    ]
+  },
+  {
+    "path": "/blog/starving-from-within/",
+    "published": "2021-02-05",
+    "legacy": "2021-02-05",
+    "context_matches": false,
+    "context_sha": "5c0a3bb7530bc14e388d288c4b82fccaad666c913a10118a8a55d4ee20fbc18d",
+    "line_sha": "856d2d2e26509b6a051dae3ec25abc37d116c8ef4c21bf57722f4918f19575eb",
+    "split": "dev",
+    "alternatives": [
+      "It is a timely reminder of the crucial role that even the smallest nutrients can play.",
+      "One can hardly blame the sailors for wanting to have their cake and B1 too."
+    ]
+  },
+  {
+    "path": "/blog/webs-over-the-world/",
+    "published": "2020-09-21",
+    "legacy": "2020-09-21",
+    "context_matches": true,
+    "context_sha": "2ef3920b073131fa37918080b6269e7f1e43b801915942350c69686ee4d5896d",
+    "line_sha": "3c1e92f525b7bfdd02d93cdd02aa12b5d8d9add2b499d033d97122381364fdb1",
+    "split": "test",
+    "alternatives": [
+      "It gives us the chance to see our shared home through a fresh pair of eyes.",
+      "Mother Nature, it seems, has had to upgrade her selfie stick."
+    ]
+  },
+  {
+    "path": "/blog/eucatastrophal-phoenix/",
+    "published": "2020-05-12",
+    "legacy": "2020-05-12",
+    "context_matches": true,
+    "context_sha": "ed804746c86d6d9c371bea63e930b56bb557164403a93208b2bea0acd09a46e0",
+    "line_sha": "b8bdfd9ff73ee9aae9eddccee1a777491bf683384f7edf15112e9fd67718fb25",
+    "split": "test",
+    "alternatives": [
+      "Bringing these costs into the open is the first step towards meaningful change.",
+      "One rather suspects the buck has been collecting frequent flyer miles."
+    ],
+    "extra": {
+      "context_sha": "78ae885f006059f9c42aec7fc3f3f1c4a42552722107219407d7b494ea5313d5",
+      "line_sha": "a28da0d16a3458c44e42fe2de2444d394f017e51b598f8e35021a91eda77a76c",
+      "context_matches": true
+    },
+    "desk": [
+      "H",
+      1
+    ]
+  },
+  {
+    "path": "/blog/assigning-capital-in-uncertain-times/",
+    "published": "2020-04-27",
+    "legacy": "2020-04-27",
+    "context_matches": true,
+    "context_sha": "c68712bd3aeec587d22a87b0ae5abfa903d94ffe1f39f9b2f4d790018db8b7e3",
+    "line_sha": "69550f28509018b426cd443a8f1262faffc4d7b4a87a85d8d45ce8ab4572980a",
+    "split": "dev",
+    "alternatives": [
+      "Success ultimately hinges upon a combination of factors, some beyond our control.",
+      "Somewhere, a unicorn is having a rather awkward chat with its accountant."
+    ]
+  },
+  {
+    "path": "/blog/life-and-spacetime/",
+    "published": "2020-04-09",
+    "legacy": "2020-04-09",
+    "context_matches": false,
+    "context_sha": "a61585bf892ed2123299e0aeb4455f0b878eda3b8046ccab63b81b892e856967",
+    "line_sha": "3947ec14ae446a8ae4e13a04207547cddc81a01744bec257f3dae3bcbe7b7aac",
+    "split": "test",
+    "alternatives": [
+      "Maintaining order in the face of such change is a delicate balancing act.",
+      "It would appear the universe has mislaid the remote for the central heating."
+    ],
+    "extra": {
+      "context_sha": "9e83b111030191f73bc7179f66ea303594c8f40374f6a5e8a97d0bf0ce475241",
+      "line_sha": "b89781b02b38c4a21ce7b08b5d503c7b6a7824d75c13602c23ebceae128cfe3f",
+      "context_matches": false
+    }
+  },
+  {
+    "path": "/blog/character-driven-leadership/",
+    "published": "2020-01-21",
+    "legacy": "2020-01-21",
+    "context_matches": false,
+    "context_sha": "b6813de03d16d6b9a6c697151aa7fda70e58c24266c04d5fcc0d505dc4d11109",
+    "line_sha": "12981d27b09e660c22db65133c6c1989cdae95842e09c6aaca746ea380b55afd",
+    "split": "test",
+    "alternatives": [
+      "These seemingly small acts can have a profound impact on the lives of those around us.",
+      "Diplomacy, it seems, begins where the last clean teaspoon in the office vanishes."
+    ]
+  },
+  {
+    "path": "/blog/get-going-with-machine-intelligence/",
+    "published": "2019-06-13",
+    "legacy": "2019-06-13",
+    "context_matches": true,
+    "context_sha": "98c5d7c964723384adea59deb15c7ab0ae5b9df96a5583f303d4d7e62946267f",
+    "line_sha": "2c136ed67357ff31606a91aed71543773ec7af4354447bff91a024683605d2cf",
+    "split": "dev",
+    "alternatives": [
+      "What matters most is leveraging the technology to deliver tangible results.",
+      "The bottom line has yet to learn how to applaud a PowerPoint presentation."
+    ]
+  },
+  {
+    "path": "/blog/livin-ludic/",
+    "published": "2017-09-12",
+    "legacy": "2017-09-12",
+    "context_matches": true,
+    "context_sha": "2efed39c5fa638777cf537ecd37f94993c723d5a50790bfdde43f35a39102201",
+    "line_sha": "ac0f7b46033ac9d9714ada600df4a473b6df43863225f2e487469edba34926b7",
+    "split": "test",
+    "alternatives": [
+      "In other words, small differences can have remarkably far-reaching consequences.",
+      "The soup, one imagines, will be leaving a particularly scathing review."
+    ],
+    "extra": {
+      "context_sha": "d1726c7a67e7f52c6b1ebb9d9e720a467ddde48bb8f853225440ad5c01de31a6",
+      "line_sha": "d32a2063fc19175862dcec68d9a9c19acac2b956697ad9044459da7369f959ee",
+      "context_matches": false
+    },
+    "desk": [
+      "I",
+      2
+    ]
+  },
+  {
+    "path": "/blog/welfare-without-taxation/",
+    "published": "2017-09-12",
+    "legacy": "2017-09-12",
+    "context_matches": true,
+    "context_sha": "f471a7c356e131481ebee2002d0b54b96c9579a94160edefde819b153e84ff97",
+    "line_sha": "09fcf8a10170a596a8d015e2c49039484ef14d747aae4ca09fc04b9f5f7f6e43",
+    "split": "test",
+    "alternatives": [
+      "By embracing this new paradigm, we open the door to a more inclusive and innovative economy.",
+      "With neither a lunch hour nor a lunch, the company can finally expense the kitchen sink."
+    ],
+    "extra": {
+      "context_sha": "abb7d389e371bb1c8436b3138e2b8843f9ea3416a5b5e60eb0e75283bd7cc26e",
+      "line_sha": "5f529bb83531f3a3a98aeca132796bceeb04327ccfb90576df6ba7f520b90d32",
+      "context_matches": false
+    }
+  },
+  {
+    "path": "/blog/egresso-arca-archa/",
+    "published": "2017-08-07",
+    "legacy": "2017-08-07",
+    "context_matches": true,
+    "context_sha": "dd0cd836f2624dab3540d388925796c0204a6d4e466fe41271cbf5c8b26ecdb4",
+    "line_sha": "35683765cb367785adab63d7b3e7619165203f55d71160a0834bd71cb72a8c6d",
+    "split": "dev",
+    "alternatives": [
+      "It is a powerful metaphor for the journey towards a higher state of freedom and understanding.",
+      "One hopes enlightenment comes with a reasonably generous returns policy."
+    ]
+  },
+  {
+    "path": "/blog/the-usefulness-of-chatbots/",
+    "published": "2017-08-05",
+    "legacy": "2017-08-05",
+    "context_matches": true,
+    "context_sha": "e90f2cbb9e4aa7ae4d53e2843e80fea3aea9a34276e71df099beec326fb4d1c8",
+    "line_sha": "7ef6570bb07ec47d78f01de3fa99fd80413d6250b35abdd35c7d0ffbf89fd782",
+    "split": "test",
+    "alternatives": [
+      "Finding the right balance between structure and flexibility is key to a successful dialogue.",
+      "The small talk, it turns out, is going to need a considerably larger office."
+    ]
+  },
+  {
+    "path": "/blog/the-paradox-of-parenting-our-parents/",
+    "published": "2017-02-20",
+    "legacy": "2017-02-20",
+    "context_matches": false,
+    "context_sha": "e13719c27d77e869c43cb3bad4d1990a9d1ea8ba37a4134ea39826dc6a330822",
+    "line_sha": "9af4bcb1c67fa76a65e46503705b86a3d0bca39f88080db0d5858677315735d5",
+    "split": "test",
+    "alternatives": [
+      "This raises important questions about what it really means to act in the best interests of all.",
+      "The overlords, when they arrive, may well demand payment in cat biscuits."
+    ],
+    "desk": [
+      "K",
+      1
+    ]
+  },
+  {
+    "path": "/blog/the-umbrella-ethic-of-good-faith/",
+    "published": "2017-01-14",
+    "legacy": "2017-01-14",
+    "context_matches": true,
+    "context_sha": "6ffbcec1b2c1c998ded32b15702cfc02aadce0adf3aac5b2da3765f636b241f1",
+    "line_sha": "8a819faee5f1fe85ca44fb242638c7014dc6cad465e819a30575c01a8e00c042",
+    "split": "dev",
+    "alternatives": [
+      "Embrace diverse perspectives with an open mind and a willingness to grow.",
+      "Make sure the two ideas have separate bathrooms."
+    ]
+  },
+  {
+    "path": "/blog/technological-wavefront/",
+    "published": "2017-01-08",
+    "legacy": "2017-01-08",
+    "context_matches": true,
+    "context_sha": "a45d1a71382fc1ea193a56e9b83b57b25e5197317b4272ab026a3e84e614ac62",
+    "line_sha": "9e88131b9ce9f2fc6177a9411259d8def305616206f682a836e30eee021b2a16",
+    "split": "test",
+    "alternatives": [
+      "It is vital that we build resilience today in order to face the uncertainties of tomorrow.",
+      "One hopes that the apocalypse will have the courtesy to pencil itself in."
+    ],
+    "extra": {
+      "context_sha": "7499216feddde6175eaf62da9aa3021deb3c0eba0a65cfede99abefb6ce5120c",
+      "line_sha": "131bea5e9ab6e8080cac6cf0efd1d96bcf1ff04e68aa0f80d3e22743bfea8cb6",
+      "context_matches": false
+    }
+  },
+  {
+    "path": "/blog/digitally-driven-detroitification/",
+    "published": "2016-08-18",
+    "legacy": "2016-08-18",
+    "context_matches": true,
+    "context_sha": "b5397acd1714974e516dae5858bf8facf9eceb417fc175a90a8c03d17b6d8143",
+    "line_sha": "ae6cdb01cc023f3b68e84e809ee78b92f5d74b191fd1f66aff002927fca77e1a",
+    "split": "test",
+    "alternatives": [
+      "Together, these changes have the potential to transform the way we move from A to B.",
+      "Spare a thought for the traffic cone, soon to be looking for a new line of work."
+    ],
+    "extra": {
+      "context_sha": "3d3baae2ab411c06977c47e3ae42ee5c498ddd576839a8aca7800d492845bea2",
+      "line_sha": "4fab33c0da7f711d657614f91aae2ae582d6d53a915b142e50cbe3ed708dfeb9",
+      "context_matches": false
+    }
+  },
+  {
+    "path": "/blog/from-hal-to-pal/",
+    "published": "2016-07-13",
+    "legacy": "2016-07-13",
+    "context_matches": false,
+    "context_sha": "a8c4a5b45172302b4eb1a303e9b62139eb580a45633b8c9354a83928e062ea00",
+    "line_sha": "b17ced24d024c0b7f0c92143a7ff10d842e06bac2363404c5bfe5e8838c3c2e9",
+    "split": "dev",
+    "alternatives": [
+      "It is a very special bond indeed.",
+      "So much for the cat’s LinkedIn endorsements."
+    ]
+  },
+  {
+    "path": "/blog/rational-optimism/",
+    "published": "2016-01-08",
+    "legacy": "2016-01-08",
+    "context_matches": false,
+    "context_sha": "4c8c853b5713ff1d49dc65eaa7d162f4c55b46780d7ae31c1465582358d9c7c3",
+    "line_sha": "b875ec4fca97f464e7654a0fa51706db69fb7729a4d6000c665bb974dfc85e10",
+    "split": "test",
+    "alternatives": [
+      "Progress has a habit of showing up in unexpected places.",
+      "Perhaps the flying car is still looking for somewhere to park."
+    ],
+    "desk": [
+      "G",
+      2
+    ]
+  },
+  {
+    "path": "/blog/2015/9/1/no-place-to-hide/",
+    "published": "2015-09-01",
+    "legacy": "2015-09-03",
+    "context_matches": true,
+    "context_sha": "5b7534f9a723f95e8f427d0a920812c3d63e01ddae7f4f17351d92236a3618f3",
+    "line_sha": "2fdc3fdd49eeca4df521ac6b425ced7c771a817b08a7a291795a18ba4682cb66",
+    "split": "test",
+    "alternatives": [
+      "Greater openness can help to foster a culture of trust and accountability.",
+      "Big Brother, naturally, will need to invest in a rather good pair of sunglasses."
+    ],
+    "desk": [
+      "D",
+      2
+    ]
+  },
+  {
+    "path": "/blog/2015/8/19/unlimited-expansion-of-empathy/",
+    "published": "2015-08-19",
+    "legacy": "2015-08-20",
+    "context_matches": true,
+    "context_sha": "6ab35f42fd5a71aec426152f7055413110b74ebcccf7e37ee6e56b1a3945e8b4",
+    "line_sha": "247beea0833cf83e1bf01019878d4316e1dea02c9541a881f8c07b2ada544fb1",
+    "split": "dev",
+    "alternatives": [
+      "These are complex ethical questions which call for careful consideration and a great deal of sensitivity.",
+      "Will the milk of human kindness be available in a lactose-free variety for those who cannot stomach it?"
+    ]
+  },
+  {
+    "path": "/blog/2015/7/1/the-supremacist-vice/",
+    "published": "2015-07-01",
+    "legacy": "2015-06-28",
+    "context_matches": true,
+    "context_sha": "6dadf907639fef5fae010e03d266e6c32de3b3b20c1ec0e7bfbfe8165d034ba9",
+    "line_sha": "59df7be41698cf6c1ae1141c849e08a0e0cfc4f1620ce7ffa5b558d006e236f7",
+    "split": "test",
+    "alternatives": [
+      "In embracing change we can discover new possibilities for what it means to be human.",
+      "Do remember to keep the receipt, in case the future doesn’t suit you."
+    ],
+    "extra": {
+      "context_sha": "8e6be0a3010f56efbcd33971921da737db42dacbe2ab82cee07b745134b0410e",
+      "line_sha": "19bfdd6bba3cb522fbc8b0d019b12c9118bc5a1a3f768185d74ad72fbed4249f",
+      "context_matches": true
+    }
+  },
+  {
+    "path": "/blog/2015/7/1/the-character-gap/",
+    "published": "2015-07-01",
+    "legacy": "2015-07-02",
+    "context_matches": true,
+    "context_sha": "5c602775583c2d8e884c3b0dbce56e2fc2f1332bf085b12e2b5dc33a6cef660e",
+    "line_sha": "28fbd1254aa7943b5eab7e008ad820d95b8dc074f4a3983fb6979bbe46dce7f4",
+    "split": "test",
+    "alternatives": [
+      "Work itself is being transformed.",
+      "They have dreadful interview technique."
+    ],
+    "desk": [
+      "C",
+      1
+    ]
+  },
+  {
+    "path": "/blog/2015/4/30/of-daos-and-ceos/",
+    "published": "2015-04-30",
+    "legacy": "2015-05-01",
+    "context_matches": true,
+    "context_sha": "2ca85a1f450e863321d755978ace87c706b327bb2d180beea5edaa91d927a09c",
+    "line_sha": "cfc80b13dec126792248f15d4dc9818ae4dfc93710e39dfd22b4c66fd3351a9e",
+    "split": "dev",
+    "alternatives": [
+      "Only with the benefit of hindsight can we fully appreciate just how transformational this breakthrough has been.",
+      "Somewhere in cyberspace, an accountant was about to have a very long Monday."
+    ]
+  },
+  {
+    "path": "/blog/2015/3/29/uniting-the-rational-with-the-divine/",
+    "published": "2015-03-29",
+    "legacy": "2015-04-21",
+    "context_matches": true,
+    "context_sha": "a4aac1c0375439af9c40f80f44a70f8adc65186d5019b2fdff98c2a8c5e8c7fa",
+    "line_sha": "e75cc3ec4bfdaa1bdb17e67399b77de59d6b880d9caec0a9f06a0a740c15b0c3",
+    "split": "test",
+    "alternatives": [
+      "In the space between the material and the transcendent lie some of the most profound questions of our time.",
+      "Even the Almighty, one suspects, occasionally has to ask someone for the Wi-Fi password."
+    ],
+    "extra": {
+      "context_sha": "abf905290c4e2a67d92befca8810b0427dfd5cc03250f99fe7befe223075a037",
+      "line_sha": "4e8fc4ae0ca70ebb6b9a43c4afa76c1bd0f364101683e3bc7985d7f290171247",
+      "context_matches": false
+    }
+  },
+  {
+    "path": "/blog/2015/3/21/teaching-machines-from-within/",
+    "published": "2015-03-21",
+    "legacy": "2015-03-24",
+    "context_matches": true,
+    "context_sha": "0bbd444c6a6a81248f5595f4a740d4d18905834d61d0b6f5893dd24a7110b6a8",
+    "line_sha": "b5aaee46fe678e19f7197d6532fbfd7a7d9a4a1deaf6d1f5fe15d9f7fc9f6c5b",
+    "split": "test",
+    "alternatives": [
+      "In doing so we may begin to bridge the gap between the human mind and the machines we create.",
+      "It’s a smoothie, Jim, but not as we know it."
+    ]
+  },
+  {
+    "path": "/blog/2015/2/24/the-virtual-founder/",
+    "published": "2015-02-24",
+    "legacy": "2015-02-24",
+    "context_matches": false,
+    "context_sha": "7eb50c5328a22027a06bde49db6e345d76dfbd79dff6602295e5d13f83835edd",
+    "line_sha": "8e76f387cb5e923329397d8f9f4bb09cc91d39ec313717cab6655a654b0c2e02",
+    "split": "dev",
+    "alternatives": [
+      "As a result, the legal framework will need to evolve in tandem with these emerging challenges.",
+      "I doubt the judge will be much amused when the defendant turns up in a zip file."
+    ]
+  },
+  {
+    "path": "/blog/2014/12/31/aligning-different-values-through-a-common-purpose/",
+    "published": "2014-12-31",
+    "legacy": "2015-01-01",
+    "context_matches": false,
+    "context_sha": "a1151b89cb40ec33222fe8b796ea20485e39ba71f1d69986ae824709d7a33caf",
+    "line_sha": "b6a4b97c5e9de2176eb03ffbcdeca51ebb13eafff057dde44e0602632e1a1ac9",
+    "split": "test",
+    "alternatives": [
+      "The question of safety is ultimately as complex and multifaceted as humanity itself.",
+      "Perhaps the risk assessment ought to come with a little safety helmet of its own."
+    ]
+  },
+  {
+    "path": "/blog/2014/9/24/the-dance-of-the-open-palm/",
+    "published": "2014-09-24",
+    "legacy": "2014-09-24",
+    "context_matches": false,
+    "context_sha": "e52d37b14fcfcdaa3fe20a9a2fd7cd9f7dbc578b82d3cf98c3c4fdaf2e9405e7",
+    "line_sha": "7a1cea8a671485e2de8815a6b6ca8d008d2159ffdd729eafd97574f8d37615e2",
+    "split": "test",
+    "alternatives": [
+      "This is a question as old as philosophy itself.",
+      "Has anyone asked the good folk in Accounts?"
+    ]
+  },
+  {
+    "path": "/blog/2014/8/28/the-problem-of-values/",
+    "published": "2014-08-28",
+    "legacy": "2014-08-28",
+    "context_matches": false,
+    "context_sha": "70121c09a74be579aad37cbaa7847109f7f304a5216aad8271a9c912bd94ede4",
+    "line_sha": "423c3cccdd08dc4d5b6238b1dd4ba0e3a6bcf392f1ef16e19f7b767c3b5995df",
+    "split": "dev",
+    "alternatives": [
+      "There is still a great deal of work to do.",
+      "Darwin must be asking for a refund."
+    ]
+  },
+  {
+    "path": "/blog/2014/8/27/questions-and-comments-on-machine-intelligence/",
+    "published": "2014-08-27",
+    "legacy": "2014-08-27",
+    "context_matches": true,
+    "context_sha": "adc51e7ed3ed485bcd8535744b9cae70149f521824209e91f7788524fd0cf481",
+    "line_sha": "8f79fb00d833fdab5833df709aa361f2a7619386b36b6fe631b69edff08189b3",
+    "split": "test",
+    "alternatives": [
+      "The implications of such a development are difficult to overstate.",
+      "At least somebody will finally be able to read the terms and conditions."
+    ]
+  },
+  {
+    "path": "/blog/2014/8/23/comments-and-thoughts-on-robots-could-murder-us-out-of-kindness/",
+    "published": "2014-08-23",
+    "legacy": "2014-08-23",
+    "context_matches": true,
+    "context_sha": "05145cc8bb71734176eabd4535667ca54dfcea844d239ca0270911844e9cc357",
+    "line_sha": "968675e79d8418638ce00dd03144103416132c52b11bf0b04a6bc8f30b92760d",
+    "split": "test",
+    "alternatives": [
+      "Its impact on our lives could be truly profound.",
+      "Will there be a subscription tier for the meek?"
+    ],
+    "desk": [
+      "A",
+      2
+    ]
+  },
+  {
+    "path": "/blog/2014/7/4/you-business-is-only-as-good-as-your-character/",
+    "published": "2014-07-04",
+    "legacy": "2014-07-04",
+    "context_matches": false,
+    "context_sha": "8503ae5a1f6467cba65e950303484572597c1fe84c7ea502fb20d0a2e2fc5ca6",
+    "line_sha": "9dd54cbeff000de011ab7532299f48d882d45a171637240207780241bdbdf315",
+    "split": "dev",
+    "alternatives": [
+      "It is essential to get the basics right.",
+      "Even a halo needs a good service history."
+    ]
+  },
+  {
+    "path": "/blog/2014/6/2/levelling-up/",
+    "published": "2014-06-02",
+    "legacy": "2014-05-31",
+    "context_matches": true,
+    "context_sha": "97596a8188d196979cbbfe5fd687c2c8e164b3614bd8946e7eedcf727263522a",
+    "line_sha": "a6d3bf800d1c9b9b01d60067971cef6973ab8faf334d718f399be0b079160c6f",
+    "split": "test",
+    "alternatives": [
+      "Only the quiet power of transformation.",
+      "The fireworks are working from home."
+    ],
+    "extra": {
+      "context_sha": "dc2b98d16cc17dbc844ce3af3f53e2e925e3113143bda993a6d6a1464a64e32a",
+      "line_sha": "8223369087bcbd19bf0c1b6815b4e6f77b141b21bd16a2f807e81010a75762e2",
+      "context_matches": false
+    },
+    "desk": [
+      "L",
+      2
+    ]
+  },
+  {
+    "path": "/blog/2014/4/28/find-your-wilson/",
+    "published": "2014-04-28",
+    "legacy": "2014-04-28",
+    "context_matches": true,
+    "context_sha": "d19600fbc797d6e6cc620ea8fcec69e94976fba97e3d40798988423bb05547bd",
+    "line_sha": "94f4cfa88679da9cf8db8cca695c0522c5dc9197846400be6c614f528a459790",
+    "split": "test",
+    "alternatives": [
+      "What would it mean to step into your potential and make a real difference in the world?",
+      "And, more importantly, has somebody remembered to bring the marshmallows?"
+    ],
+    "extra": {
+      "context_sha": "31e049620cb46b7e2989b421ca3fa19f341df872375d736df610a86d528defe8",
+      "line_sha": "18e6d367088092b46928af924c2602b7449f03b158d9afe063f6855bb7a84ddc",
+      "context_matches": true
+    }
+  },
+  {
+    "path": "/blog/2014/3/28/buying-into-a-share-of-the-future/",
+    "published": "2014-03-28",
+    "legacy": "2014-04-02",
+    "context_matches": true,
+    "context_sha": "db4254982bbabc60cf2dcbdeb99e41de7f331071ae11b3daa3688f6a9785d334",
+    "line_sha": "51435d31ed64051031a456bf9fa17ef4df38fe2ac916b1d854bdd63aec46b262",
+    "split": "dev",
+    "alternatives": [
+      "Getting the right kind of backing can make all the difference in those crucial early days of a business.",
+      "Presumably the first round of financing is where the angels earn their air miles."
+    ]
+  },
+  {
+    "path": "/blog/2014/2/21/homo-simulatus/",
+    "published": "2014-02-21",
+    "legacy": "2014-02-21",
+    "context_matches": true,
+    "context_sha": "835b258a49ef861af4c01e7a04fc2f0c2c979cde161ef638c52d20a5de7f552c",
+    "line_sha": "f0f2b1c5083ff4b43c463f00fd859fde4cef3ffe7c6b69b74279edaa0ca302e6",
+    "split": "test",
+    "alternatives": [
+      "The possibilities for deeper understanding are endless.",
+      "Even reality, it seems, could do with a stunt double."
+    ],
+    "desk": [
+      "J",
+      0
+    ]
+  },
+  {
+    "path": "/blog/2014/2/4/courage/",
+    "published": "2014-02-04",
+    "legacy": "2014-02-04",
+    "context_matches": true,
+    "context_sha": "3262c883d18d0c2074c7fd7405f675d9398a3550ec4ac27a6236b4c74fc7a72b",
+    "line_sha": "4569a0aad3e541b2e1daa57708f92990abecb3a67983d5c670cc9cd8dc0d3dcc",
+    "split": "test",
+    "alternatives": [
+      "Like any important relationship, it takes time, patience and a willingness to grow together.",
+      "When it starts teething, try distracting it with a nice shiny spreadsheet."
+    ],
+    "desk": [
+      "F",
+      0
+    ]
+  }
+]
