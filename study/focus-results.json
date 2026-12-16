@@ -1,0 +1,393 @@
+{
+  "all": {
+    "direct": {
+      "tp": 87,
+      "fp": 4,
+      "fn": 33,
+      "tn": 116,
+      "correct": 203,
+      "pairs": 84
+    },
+    "eight": {
+      "tp": 96,
+      "fp": 31,
+      "fn": 24,
+      "tn": 89,
+      "correct": 185,
+      "pairs": 68
+    },
+    "focused": {
+      "tp": 89,
+      "fp": 1,
+      "fn": 31,
+      "tn": 119,
+      "correct": 208,
+      "pairs": 88
+    },
+    "both": {
+      "tp": 82,
+      "fp": 1,
+      "fn": 38,
+      "tn": 119,
+      "correct": 201,
+      "pairs": 82
+    },
+    "either": {
+      "tp": 101,
+      "fp": 34,
+      "fn": 19,
+      "tn": 86,
+      "correct": 187,
+      "pairs": 69
+    },
+    "embedded": {
+      "tp": 85,
+      "fp": 3,
+      "fn": 35,
+      "tn": 117,
+      "correct": 202,
+      "pairs": 83
+    }
+  },
+  "joke": {
+    "direct": {
+      "tp": 35,
+      "fp": 4,
+      "fn": 25,
+      "tn": 56,
+      "correct": 91,
+      "pairs": 32
+    },
+    "eight": {
+      "tp": 39,
+      "fp": 5,
+      "fn": 21,
+      "tn": 55,
+      "correct": 94,
+      "pairs": 36
+    },
+    "focused": {
+      "tp": 36,
+      "fp": 1,
+      "fn": 24,
+      "tn": 59,
+      "correct": 95,
+      "pairs": 35
+    },
+    "both": {
+      "tp": 31,
+      "fp": 1,
+      "fn": 29,
+      "tn": 59,
+      "correct": 90,
+      "pairs": 31
+    },
+    "either": {
+      "tp": 43,
+      "fp": 8,
+      "fn": 17,
+      "tn": 52,
+      "correct": 95,
+      "pairs": 36
+    },
+    "embedded": {
+      "tp": 34,
+      "fp": 3,
+      "fn": 26,
+      "tn": 57,
+      "correct": 91,
+      "pairs": 32
+    }
+  },
+  "reason": {
+    "direct": {
+      "tp": 52,
+      "fp": 0,
+      "fn": 8,
+      "tn": 60,
+      "correct": 112,
+      "pairs": 52
+    },
+    "eight": {
+      "tp": 57,
+      "fp": 26,
+      "fn": 3,
+      "tn": 34,
+      "correct": 91,
+      "pairs": 32
+    },
+    "focused": {
+      "tp": 53,
+      "fp": 0,
+      "fn": 7,
+      "tn": 60,
+      "correct": 113,
+      "pairs": 53
+    },
+    "both": {
+      "tp": 51,
+      "fp": 0,
+      "fn": 9,
+      "tn": 60,
+      "correct": 111,
+      "pairs": 51
+    },
+    "either": {
+      "tp": 58,
+      "fp": 26,
+      "fn": 2,
+      "tn": 34,
+      "correct": 92,
+      "pairs": 33
+    },
+    "embedded": {
+      "tp": 51,
+      "fp": 0,
+      "fn": 9,
+      "tn": 60,
+      "correct": 111,
+      "pairs": 51
+    }
+  },
+  "joke-ending": {
+    "direct": {
+      "tp": 24,
+      "fp": 1,
+      "fn": 6,
+      "tn": 29,
+      "correct": 53,
+      "pairs": 23
+    },
+    "eight": {
+      "tp": 26,
+      "fp": 3,
+      "fn": 4,
+      "tn": 27,
+      "correct": 53,
+      "pairs": 24
+    },
+    "focused": {
+      "tp": 26,
+      "fp": 1,
+      "fn": 4,
+      "tn": 29,
+      "correct": 55,
+      "pairs": 25
+    },
+    "both": {
+      "tp": 23,
+      "fp": 0,
+      "fn": 7,
+      "tn": 30,
+      "correct": 53,
+      "pairs": 23
+    },
+    "either": {
+      "tp": 27,
+      "fp": 4,
+      "fn": 3,
+      "tn": 26,
+      "correct": 53,
+      "pairs": 24
+    },
+    "embedded": {
+      "tp": 23,
+      "fp": 1,
+      "fn": 7,
+      "tn": 29,
+      "correct": 52,
+      "pairs": 22
+    }
+  },
+  "joke-setup": {
+    "direct": {
+      "tp": 11,
+      "fp": 3,
+      "fn": 19,
+      "tn": 27,
+      "correct": 38,
+      "pairs": 9
+    },
+    "eight": {
+      "tp": 13,
+      "fp": 2,
+      "fn": 17,
+      "tn": 28,
+      "correct": 41,
+      "pairs": 12
+    },
+    "focused": {
+      "tp": 10,
+      "fp": 0,
+      "fn": 20,
+      "tn": 30,
+      "correct": 40,
+      "pairs": 10
+    },
+    "both": {
+      "tp": 8,
+      "fp": 1,
+      "fn": 22,
+      "tn": 29,
+      "correct": 37,
+      "pairs": 8
+    },
+    "either": {
+      "tp": 16,
+      "fp": 4,
+      "fn": 14,
+      "tn": 26,
+      "correct": 42,
+      "pairs": 12
+    },
+    "embedded": {
+      "tp": 11,
+      "fp": 2,
+      "fn": 19,
+      "tn": 28,
+      "correct": 39,
+      "pairs": 10
+    }
+  },
+  "reason-ending": {
+    "direct": {
+      "tp": 29,
+      "fp": 0,
+      "fn": 1,
+      "tn": 30,
+      "correct": 59,
+      "pairs": 29
+    },
+    "eight": {
+      "tp": 28,
+      "fp": 10,
+      "fn": 2,
+      "tn": 20,
+      "correct": 48,
+      "pairs": 18
+    },
+    "focused": {
+      "tp": 29,
+      "fp": 0,
+      "fn": 1,
+      "tn": 30,
+      "correct": 59,
+      "pairs": 29
+    },
+    "both": {
+      "tp": 28,
+      "fp": 0,
+      "fn": 2,
+      "tn": 30,
+      "correct": 58,
+      "pairs": 28
+    },
+    "either": {
+      "tp": 29,
+      "fp": 10,
+      "fn": 1,
+      "tn": 20,
+      "correct": 49,
+      "pairs": 19
+    },
+    "embedded": {
+      "tp": 28,
+      "fp": 0,
+      "fn": 2,
+      "tn": 30,
+      "correct": 58,
+      "pairs": 28
+    }
+  },
+  "reason-setup": {
+    "direct": {
+      "tp": 23,
+      "fp": 0,
+      "fn": 7,
+      "tn": 30,
+      "correct": 53,
+      "pairs": 23
+    },
+    "eight": {
+      "tp": 29,
+      "fp": 16,
+      "fn": 1,
+      "tn": 14,
+      "correct": 43,
+      "pairs": 14
+    },
+    "focused": {
+      "tp": 24,
+      "fp": 0,
+      "fn": 6,
+      "tn": 30,
+      "correct": 54,
+      "pairs": 24
+    },
+    "both": {
+      "tp": 23,
+      "fp": 0,
+      "fn": 7,
+      "tn": 30,
+      "correct": 53,
+      "pairs": 23
+    },
+    "either": {
+      "tp": 29,
+      "fp": 16,
+      "fn": 1,
+      "tn": 14,
+      "correct": 43,
+      "pairs": 14
+    },
+    "embedded": {
+      "tp": 23,
+      "fp": 0,
+      "fn": 7,
+      "tn": 30,
+      "correct": 53,
+      "pairs": 23
+    }
+  },
+  "differences_pp": {
+    "direct": [
+      2.08,
+      -1.25,
+      5.42
+    ],
+    "eight": [
+      9.58,
+      5.0,
+      14.17
+    ]
+  },
+  "statuses": {
+    "wordplay": 61,
+    "no-signal": 82,
+    "review": 90,
+    "uncertain": 7
+  },
+  "wordplay_faults": 14,
+  "uncertain_faults": 4,
+  "batch_flips": 5,
+  "cost": {
+    "direct": {
+      "requests": 10,
+      "questions": 240,
+      "tokens": 19363,
+      "seconds": 3.9578
+    },
+    "eight": {
+      "requests": 10,
+      "questions": 1920,
+      "tokens": 169784,
+      "seconds": 5.298
+    },
+    "focused": {
+      "requests": 10,
+      "questions": 1200,
+      "tokens": 101055,
+      "seconds": 4.8795
+    }
+  }
+}

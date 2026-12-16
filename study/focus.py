@@ -173,6 +173,11 @@ def summary(records):
 
 
 if __name__ == "__main__":
+    require(
+        sha256(RECORDS.read_bytes()).hexdigest()
+        == "db4ded8f4879c0d28a16f0018523def8008c125f19b3c7ccf83483bef5729acc",
+        "Recorded answers changed",
+    )
     data = [json.loads(line) for line in RECORDS.read_text().splitlines()]
     result = summary(data)
     if sys.argv[1:] == ["--check"]:
