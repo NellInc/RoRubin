@@ -1,4 +1,4 @@
-"""Opt-in incremental score reuse within one trusted research workspace."""
+"""Save scores locally so unchanged questions can reuse their answers."""
 
 from contextlib import contextmanager
 import sqlite3

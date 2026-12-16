@@ -19,10 +19,12 @@ class Graph:
         self.nodes = data["nodes"]
         self.start = data["start"]
         if self.start not in self.nodes:
-            raise ValueError("Missing start")
+            raise ValueError("The start field must name a node in the graph.")
         for key, node in self.nodes.items():
             if node.get("end") and node.get("actions"):
-                raise ValueError("Terminal with actions")
+                raise ValueError(
+                    "Remove the actions from the ending node or remove its end field."
+                )
             for name, action in node.get("actions", {}).items():
                 if not name or action["to"] not in self.nodes:
                     raise ValueError((key, name))
@@ -44,7 +46,7 @@ class Graph:
 
 
 def audit(data):
-    """Track alternative histories separately. Return shortest witnesses by BFS."""
+    """Find the shortest route to each fault, tracking what the player knows and owes."""
     game = Graph(data)
     todo = deque([(game.start, frozenset(), frozenset(), [])])
     seen = set()
@@ -63,7 +65,9 @@ def audit(data):
             continue
         seen.add(signature)
         if len(seen) > 20000:
-            raise ValueError("History budget exceeded; split the graph")
+            raise ValueError(
+                "Search reached 20,000 distinct histories. Split the graph into smaller scenes."
+            )
         reached.add(key)
         node = game.nodes[key]
         actions = node.get("actions", {})
@@ -96,20 +100,20 @@ def snapshot(game):
     obs = deepcopy(game.observe())
     encode(obs)
     if not isinstance(obs.get("state"), str) or not obs["state"]:
-        raise ValueError("Invalid state")
+        raise ValueError("Return a nonempty string in the state field.")
     if not isinstance(obs.get("actions"), dict) or any(
         not isinstance(k, str) or not k or not isinstance(v, str)
         for k, v in obs["actions"].items()
     ):
-        raise ValueError("Expected action ID to label mapping")
+        raise ValueError("Map each nonempty action ID to a text label.")
     if obs.get("end") and obs["actions"]:
-        raise ValueError("Terminal still offers actions")
+        raise ValueError("An ending must return an empty actions object.")
     return obs
 
 
 def play(factory, profiles=PROFILES, seeds=(0,), limit=12, policy="first", judge=None):
     if limit < 1 or policy not in ("first", "random", "judge"):
-        raise ValueError("Invalid run")
+        raise ValueError("Use a positive move limit and select first, random or judge.")
     runs = []
     for seed in seeds:
         for name, goal in profiles.items():

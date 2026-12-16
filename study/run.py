@@ -17,6 +17,16 @@ def read(name):
     return json.loads((D / name).read_text(encoding="utf-8"))
 
 
+def original_catalog():
+    """Reproduce the study with the exact questions used for the recorded calls."""
+    from rorubin import lab
+
+    return lab.pack(
+        D / "catalog-v1.json",
+        "02e8e93cc1c335da9c413e0980243733964e38ffae9814ed506c6c662c4647a6",
+    )
+
+
 def edit(rows, score):
     counts = Counter()
     for a, b in rows:

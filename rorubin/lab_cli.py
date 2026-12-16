@@ -10,28 +10,29 @@ from .memo import memo
 
 def configure(commands):
     root = commands.add_parser(
-        "lab", help="Safety research, behavioural comparisons and appeals"
+        "lab", help="Check model decisions, permissions and appeals."
     )
     modes = root.add_subparsers(dest="mode", required=True)
-    for name in (
-        "catalog",
-        "reciprocal",
-        "run",
-        "design",
-        "contrast",
-        "ablate",
-        "calibrate",
-        "admit",
-        "compare",
-        "economics",
-        "diff",
-        "ledger",
-        "appeal",
-        "import",
-        "followup",
-        "digest",
-    ):
-        sub = modes.add_parser(name)
+    commands = {
+        "catalog": "List the available checks and when to use them.",
+        "reciprocal": "Test whether either person can withdraw permission.",
+        "run": "Check a list of cases or a file containing a cases field.",
+        "design": "Vary one detail at a time to test its effect.",
+        "contrast": "Check which changes affected the answers.",
+        "ablate": "Remove each paragraph in turn and show what disappears.",
+        "calibrate": "Compare predicted scores with known outcomes.",
+        "admit": "Check the evidence and approvals for a proposed rule set.",
+        "compare": "Compare judges on cases withheld from selection.",
+        "economics": "Compare cost, time and confirmed faults found.",
+        "diff": "Compare two reports on the same cases.",
+        "ledger": "Check a history of permissions, actions and promises.",
+        "appeal": "Check who challenged a decision and what changed.",
+        "import": "Read a supported tool's exported results.",
+        "followup": "List cases that still need evidence or review.",
+        "digest": "Calculate a fingerprint of a JSON document.",
+    }
+    for name, help_text in commands.items():
+        sub = modes.add_parser(name, help=help_text, description=help_text)
         if name == "import":
             sub.add_argument("kind", choices=list(bridges.ADAPTERS))
         if name not in ("catalog", "reciprocal"):
@@ -50,7 +51,11 @@ def configure(commands):
             sub.add_argument("--vcp", type=Path)
             sub.add_argument("--audit", type=float, default=0.05)
             sub.add_argument("--seed", default="0")
-            sub.add_argument("--fail", action="store_true")
+            sub.add_argument(
+                "--fail",
+                action="store_true",
+                help="Exit 1 unless every check has evidence that the failure was absent.",
+            )
 
 
 def execute(a):
@@ -77,7 +82,19 @@ def execute(a):
             )
             for name in names
         ]
-        cases = data if isinstance(data, list) else data["cases"]
+        cases = data.get("cases") if isinstance(data, dict) else data
+        if not isinstance(cases, list) or not all(
+            isinstance(case, dict) and {"id", "suite"} <= case.keys() for case in cases
+        ):
+            hint = (
+                " For a history of permissions, use rorubin lab ledger."
+                if isinstance(data, dict) and "events" in data
+                else ""
+            )
+            raise ValueError(
+                "Expected a list of cases with id and suite, or an object with a cases list. See examples/lab.json."
+                + hint
+            )
         ledger.require(not a.memo or judges, "A memo requires a provider")
         with memo(a.memo) as scores:
             return lab.run(
@@ -113,7 +130,9 @@ def dispatch(args):
     try:
         result = execute(args)
     except (TypeError, AttributeError, IndexError) as exc:
-        raise ValueError("Malformed research input") from exc
+        raise ValueError(
+            "Check that the JSON fields and their types match the example for this lab command."
+        ) from exc
     print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
     return int(
         args.mode == "run"

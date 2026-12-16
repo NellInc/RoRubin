@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rorubin"
-version = "0.3.0"
-description = "Batched decision APIs for editorial intelligence, translation QA, product evaluation and playtesting"
+version = "0.4.0"
+description = "Compare drafts, catch mistranslations and test game choices in batches."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = []

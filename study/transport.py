@@ -3,6 +3,7 @@
 from time import perf_counter
 import json
 from .trial import Capture, blinded, material
+from .run import original_catalog
 from rorubin import lab
 from rorubin.providers import _unique
 from rorubin.judge import encode, fingerprint, number
@@ -26,7 +27,7 @@ def execute(key, repeat, prepared, send, smoke=False):
     t0 = perf_counter()
     if arm == "rr":
         native = Capture(lambda request: transport(encode(request))["answers"])
-        report = lab.run(cases, [native], audit=0)
+        report = lab.run(cases, [native], audit=0, registry=original_catalog())
         mapped = {r["case"]: r["scores"][native.name] for r in report["rows"]}
         values = [mapped[i] for i in ids]
     elif arm == "flash":

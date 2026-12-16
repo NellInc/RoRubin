@@ -1,0 +1,15 @@
+{
+  "reader": "A volunteer checking the guest list",
+  "task": "Decide who can enter and what they must show.",
+  "original": "Only members may enter through the side door. Prior to admitting anyone, ask for a membership card.",
+  "candidates": {
+    "plain": "Only members may enter through the side door. Ask to see their membership card.",
+    "lost-condition": "Ask visitors to show a membership card at the side door."
+  },
+  "keep": ["membership card"],
+  "checks": [
+    {"claim": "The instructions explicitly restrict entry through the side door to members.", "expected": true},
+    {"claim": "A non-member can enter through the side door.", "expected": false},
+    {"claim": "The volunteer should ask to see a membership card.", "expected": true}
+  ]
+}

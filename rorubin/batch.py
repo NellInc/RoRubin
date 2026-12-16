@@ -1,4 +1,4 @@
-"""Deterministic byte-bounded batches with stable IDs and exact duplicate fan-out."""
+"""Group questions by size and reuse the answer to an identical question."""
 
 from heapq import heappop, heappush
 from .judge import encode, fingerprint, number
@@ -11,11 +11,11 @@ def plan(prompts, context, max_bytes=198000, max_questions=1000, *, judge=None):
     if neutral:
         max_questions, max_bytes = judge.max_questions, judge.max_bytes
     elif not 1 <= max_questions <= 1000 or not 1 <= max_bytes <= 200000:
-        raise ValueError("Invalid batch limits")
+        raise ValueError("Use 1 to 1,000 questions and 1 to 200,000 bytes per batch.")
     unique = {}
     for i, p in enumerate(prompts):
         if not isinstance(p, str) or not p.strip():
-            raise ValueError("Empty prompt")
+            raise ValueError("Each question must contain text.")
         unique.setdefault(p, []).append(i)
     base = (
         dict(provider=judge.name, context=context, questions={})
@@ -28,7 +28,9 @@ def plan(prompts, context, max_bytes=198000, max_questions=1000, *, judge=None):
     items = {p: p if neutral else dict(type="noul", instructions=p) for p in unique}
     sizes = {p: len(encode(v)) for p, v in items.items()}
     if fixed + max(sizes.values()) + 5 > max_bytes:
-        raise ValueError("One item exceeds the input limit")
+        raise ValueError(
+            "A question and its shared context exceed the byte limit. Shorten one or split the document."
+        )
 
     # Lower bound from both constraints. Each extra JSON member costs at
     # least six bytes including its comma, except the first in each pack.
@@ -53,7 +55,7 @@ def plan(prompts, context, max_bytes=198000, max_questions=1000, *, judge=None):
     for _ in range(1 if count_only else minimum):
         open_pack()
     for prompt in sorted(items, key=lambda p: (-sizes[p], p)):
-        # Distribute expensive items first so short ones can fill the gaps.
+        # Place the longest questions first, then fill the gaps with shorter ones.
         if not available:
             open_pack()
         used, index = heappop(available)
@@ -73,7 +75,9 @@ def plan(prompts, context, max_bytes=198000, max_questions=1000, *, judge=None):
             heappush(available, (used + added, index))
     for b in packs:
         if len(encode(b["body"])) != b["bytes"]:
-            raise ValueError("Batch accounting mismatch")
+            raise ValueError(
+                "The encoded request size differs from the planned size. Stop before sending."
+            )
     return packs
 
 
@@ -92,11 +96,15 @@ def resolve_packs(packs, count, judge):
             missing.append(str(e))
             continue
         if set(results) != set(pack["slots"]):
-            raise ValueError("Answer ID mismatch")
+            raise ValueError(
+                "The answer IDs differ from the request. Return each requested ID exactly once."
+            )
         for key, indices in pack["slots"].items():
             v = results[key]["noul"]
             if not number(v) or not 0 <= v <= 1:
-                raise ValueError("Invalid score")
+                raise ValueError(
+                    "Return a finite score between 0 and 1 for each answer."
+                )
             for i in indices:
                 values[i] = v
     if missing:

@@ -1,4 +1,4 @@
-"""Blind paired judgement of evidence packets. Return dissent, not just a winner."""
+"""Compare alternatives without their names. Report disagreements for each task."""
 
 from itertools import combinations
 from .judge import rank, encode

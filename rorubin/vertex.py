@@ -17,10 +17,14 @@ def submit(data, project, token):
     prompts = [q[f"q{i}"]["instructions"] for i in range(len(q))]
     expected = export(prompts)
     if not isinstance(body["input"], str) or len(data) > 200000:
-        raise ValueError("Invalid context")
+        raise ValueError(
+            "Supply text in input and keep the request within 200,000 bytes."
+        )
     expected["input"] = body["input"]
     if encode(expected) != data:
-        raise ValueError("Unexpected decision request")
+        raise ValueError(
+            "The request differs from the expected Decision 2 format. Regenerate it before submitting."
+        )
     url = f"https://aiplatform.googleapis.com/v1beta1/projects/{project}/locations/global/decisions"
     headers = {
         "Authorization": "Bearer " + token,
@@ -32,7 +36,7 @@ def submit(data, project, token):
     ) as r:
         response = json.load(r)
     if response["answers"].keys() != q.keys():
-        raise ValueError("Incomplete batch")
+        raise ValueError("The answer IDs do not match the questions sent to Vertex.")
     return response
 
 
@@ -49,7 +53,9 @@ def main():
         or hashlib.sha256(data).hexdigest() != a.sha256
         or a.request.name != a.sha256 + ".request"
     ):
-        raise ValueError("Unexpected input or existing answer")
+        raise ValueError(
+            "Check the filename and SHA-256 digest. Choose a fresh directory if an answer already exists."
+        )
     import google.auth
     from google.auth.transport.requests import Request
 

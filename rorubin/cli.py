@@ -35,30 +35,55 @@ def main():
 def _main():
     from . import lab_cli
 
-    p = argparse.ArgumentParser(prog="rorubin")
+    p = argparse.ArgumentParser(
+        prog="rorubin",
+        description="Compare drafts, check translations and test products or games. Use COMMAND --help for inputs.",
+    )
     cmds = p.add_subparsers(dest="cmd", required=True)
     lab_cli.configure(cmds)
-    for name in (
-        "lint",
-        "revise",
-        "critique",
-        "rank",
-        "panel",
-        "translate",
-        "audit",
-        "access",
-        "compare",
-        "play",
-        "replay",
-        "test",
-    ):
-        c = cmds.add_parser(name)
-        c.add_argument("source", type=Path)
+    commands = {
+        "lint": "Find unclear wording and repetition in a text file.",
+        "reader": "Test a draft against a reader's task and compare rewrites.",
+        "revise": "Check what a rewrite changed or lost.",
+        "critique": "Ask a decision model to review each paragraph.",
+        "rank": "Compare products against required and optional criteria.",
+        "panel": "Compare alternatives in both orders for each task.",
+        "translate": "Check a translation for changes in meaning or details.",
+        "audit": "Find impossible knowledge and broken promises in a story.",
+        "access": "Check control labels, contrast and keyboard access.",
+        "compare": "Compare two runs of the same game choices.",
+        "play": "Play a game graph and record each choice.",
+        "replay": "Repeat recorded moves and check the resulting states.",
+        "test": "Turn a recorded playthrough into a Python regression test.",
+    }
+    for name, help_text in commands.items():
+        c = cmds.add_parser(name, help=help_text, description=help_text)
+        c.add_argument(
+            "source",
+            type=Path,
+            help="UTF-8 text file"
+            if name in ("lint", "critique")
+            else "JSON file with original, reader and task; see examples/reader.json"
+            if name == "reader"
+            else "JSON input file",
+        )
         if name in ("compare", "replay"):
             c.add_argument("other", type=Path)
-        if name in ("rank", "play", "critique", "revise", "panel", "translate"):
+        if name in (
+            "rank",
+            "play",
+            "critique",
+            "revise",
+            "panel",
+            "translate",
+            "reader",
+        ):
             g = c.add_mutually_exclusive_group(required=name in ("critique", "panel"))
-            g.add_argument("--cache", type=Path)
+            g.add_argument(
+                "--cache",
+                type=Path,
+                help="Read answers here or write requests for review and exit 2.",
+            )
             c.add_argument(
                 "--provider",
                 help="Provider/version for portable decision files (requires --cache)",
@@ -71,7 +96,7 @@ def _main():
             c.add_argument(
                 "--deep",
                 action="store_true",
-                help="Include editorial mannerisms, evasion and dismissiveness",
+                help="Check jargon, misleading numbers, missing steps and writing habits.",
             )
         if name == "play":
             c.add_argument("--profiles", type=Path)
@@ -109,7 +134,7 @@ def _main():
         return 0
     if a.cmd == "play":
         if a.random and judge:
-            p.error("Choose one policy")
+            p.error("Use --random on its own, without a model or cached judge.")
         profiles = read(a.profiles) if a.profiles else PROFILES
         traces = play(
             lambda: Graph(data),
@@ -133,6 +158,19 @@ def _main():
         out = panel(data, judge)
     elif a.cmd == "translate":
         out = inspect(data, judge)
+    elif a.cmd == "reader":
+        from .reader import review as check_reader
+
+        if (
+            not isinstance(data, dict)
+            or not {"original", "reader", "task"} <= data.keys()
+            or data.keys()
+            - {"original", "reader", "task", "candidates", "keep", "checks"}
+        ):
+            p.error(
+                "Use original, reader and task, with optional candidates, keep and checks. See examples/reader.json."
+            )
+        out = check_reader(**data, judge=judge)
     elif a.cmd == "revise":
         out = revisions(**data, judge=judge)
     elif a.cmd == "audit":

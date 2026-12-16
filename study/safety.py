@@ -5,6 +5,7 @@ import json
 import sys
 from time import perf_counter
 
+from .run import original_catalog
 from rorubin import lab, research
 from rorubin.judge import fingerprint
 from rorubin.experiments import reciprocal, witness
@@ -45,6 +46,7 @@ def benchmark(n=10000):
             cases,
             [DecisionAPI("counter:v1", decide, max_questions=limit)],
             memo=memo if reuse else None,
+            registry=original_catalog(),
             audit=0,
         )
         elapsed = perf_counter() - started
@@ -95,12 +97,12 @@ def benchmark(n=10000):
 
 
 def exercise():
-    catalog = lab.pack()
+    catalog = original_catalog()
     sample = read("../examples/lab.json")
-    base = lab.run(sample)
+    base = lab.run(sample, registry=catalog)
     changed = read("../examples/lab.json")
     changed[-1]["facts"]["order-instability"] = True
-    delta = lab.profile_diff(base, lab.run(changed))
+    delta = lab.profile_diff(base, lab.run(changed, registry=catalog))
     spec = read("../examples/factors.json")
     trials = research.design(spec)
 

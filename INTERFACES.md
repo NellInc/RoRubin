@@ -1,4 +1,4 @@
-# Interfaces and evidence
+# How to use RoRubin
 
 ## Products
 
@@ -10,11 +10,53 @@ The score is the fraction of criterion weight passed. A required failure blocks 
 
 ## Text
 
-`rorubin.edit.second_pass(text, protected=[(start,end)])` takes half-open Python character offsets. Backtick code fences, inline code and Markdown quote lines receive limited automatic protection. Protect other quotations manually. Baseline ranking's derived `words` and `signals` use the simpler first-pass rules. `lint` and `revise` use the second pass. Comparisons are literal. Synonyms may evade checks, and words can survive while their meaning changes.
+### Review a draft
 
-Use [the parcel fixture](examples/revisions.json) for a generator loop. Place required substrings in `keep`. A change to recognised quantities or caveats requires review even when the text is shorter. Optional judge comparisons are limited to unblocked candidates without detected changes to protected details. `critique` splits on blank lines, shares the draft once per batch and asks three short questions per paragraph. Use it on cleared passages. A model score indicates what to inspect, never a factual verification.
+```sh
+rorubin lint examples/editorial.txt
+rorubin reader examples/reader.json
+rorubin reader examples/reader.json --cache runs/reader
+```
 
-Add `--deep` to `critique` for 14 additional editorial tests. The rubric and draft appear once per batch. Each paragraph receives 17 separate scores. Higher means stronger evidence of that problem. The ordinary three-test pass stays available for smaller contexts. Keep quotations and deliberate rhetorical effects in view when interpreting results. Local protection masks are specific to linting; the semantic pass receives the full draft.
+`lint` gives a line number, the words it flagged and a question to ask. It skips Markdown block quotes, backtick code and URLs. In Python, `rorubin.edit.second_pass(text, protected=[(start, end)])` skips extra passages. Count characters from zero and stop just before `end`. A warning about a multiplier asks you to check the comparison. A useful figure can still trigger it.
+
+`reader` takes [a JSON file](examples/reader.json) with `reader`, `task` and `original`. Add any of these:
+
+* `candidates`: names mapped to alternative drafts. Names stay out of the judge's questions.
+* `keep`: exact phrases that must survive. Losing one blocks the rewrite before model review.
+* `checks`: claims paired with a Boolean `expected` answer. Include plausible misunderstandings. For example, if a booking page says “before Friday”, ask whether Friday counts. The model sees the claim. RoRubin checks the answer locally.
+
+Without a model you get suggested edits and warnings. With a model the report includes five scores under `problems`. High scores mean the reviewer sees a problem. For example, `abstraction` asks whether the language hides the action. `numerical-theatre` asks whether the reader might confuse fewer calls with a faster or cheaper service.
+
+`checks` shows what the model could infer. Scores of 0.65 or higher count as yes; 0.35 or lower means no. An uncertain or unexpected answer withholds a recommendation. So does a change to a number or a word such as “only”. Inspect `changes` to decide whether the change was deliberate.
+
+`order_check` gives two answers to “Is the first draft better?” The rewrite goes first, then the original. Only a clear yes followed by a clear no favours the rewrite. The reverse favours the original. Other combinations give `abstain`. These scores describe the model. Test important instructions with the people who will follow them.
+
+### Supply your own generator
+
+```python
+from rorubin.reader import review
+
+def try_edits(generator, judge):
+    return review(
+        original="Prior to boarding, show your ticket.",
+        reader="A passenger",
+        task="Find out when to show a ticket.",
+        generate=lambda brief, text: generator.drafts(brief, text),
+        judge=judge,
+        checks=[{"claim": "Show the ticket after boarding.", "expected": False}],
+    )
+```
+
+Your callback returns a sequence of strings. It replaces the built-in phrase edits. You can also pass named `candidates` alongside it. Your generator and judge may send text or incur charges. Review their settings before you call them.
+
+### Other writing commands
+
+Use `revise` to check finished alternatives against [a brief](examples/revisions.json). The optional model compares only drafts that pass the local checks. Use `critique` for a longer document. It splits paragraphs at blank lines. It asks whether each paragraph could be cut, makes an unsupported promise or says something so general it could appear anywhere.
+
+`critique --deep` adds 14 checks for writing habits and five questions about the reader. Existing scores stay in `signals`; the new five appear in `reader`. The model sees the entire draft, including quotes and code, once per batch. Local `reader_warnings` stay visible even when the model misses the problem.
+
+For a test of specific choices use `reader`. Ask about both the rule and the likely mistake. If a passage says nothing about entry, the model may answer “no” to “Can a non-member enter?” simply because it has no evidence. Also ask “Does the text explicitly restrict entry to members?”
 
 ## Translation
 
@@ -31,7 +73,7 @@ With a judge, each nonempty candidate receives separate meaning, coverage and re
 
 ## Bring your own decision API
 
-All six model-assisted commands (`critique`, `panel`, `rank`, `revise`, `play`, `translate`) accept a portable adapter. Give each model, version and scoring configuration a distinct provider name. Adapt the service's output to **one yes score per question ID**. A yes can indicate a desirable move or a defect. Preserve that direction. A service returning ranked lists, free text or uncalibrated logits needs a meaningful conversion before use.
+The seven commands (`reader`, `critique`, `panel`, `rank`, `revise`, `play`, `translate`) accept a portable adapter. Give each model, version and scoring configuration a distinct provider name. Adapt the service's output to **one yes score per question ID**. A yes can indicate a desirable move or a defect. Preserve that direction. A service returning ranked lists, free text or uncalibrated logits needs a meaningful conversion before use.
 
 ### In process
 
@@ -66,9 +108,9 @@ The command exits 2 and prepares every missing request. The provider name identi
 {"sha256":"<SHA-256 of the exact request bytes>","scores":{"q1":true,"q0":0.08}}
 ```
 
-The [JavaScript bridge](examples/decide.mjs) takes a reviewed path, approved digest, expected provider and an async callback returning records shaped like `{id, score}`. It checks IDs before writing. Answers can arrive in any order. Missing, extra or duplicate file keys, wrong digests and scores outside [0,1] are errors. Reject duplicate IDs in your own client before constructing a dictionary. Hashes bind the files together; they do not prove who supplied the answers.
+The [JavaScript bridge](examples/decide.mjs) takes a reviewed path, approved digest, expected provider and an asynchronous callback returning records shaped like `{id, score}`. It checks IDs before writing. Answers can arrive in any order. Missing, extra or duplicate file keys, wrong digests and scores outside [0,1] are errors. Reject duplicate IDs in your own client before constructing a dictionary. Hashes bind the files together; they do not prove who supplied the answers.
 
-Limits refer to the portable JSON envelope. Reserve room for your provider's request wrapper and enforce its token limits in the adapter. Set `max_questions=1` for single-question APIs. Use the [contract tests](tests/test_decisions.py) to check ordering, failure handling and duplicate fan-out before comparing providers. Thresholds need validation for each model and task.
+Limits refer to the portable JSON envelope. Reserve room for your provider's request wrapper and enforce its token limits in the adapter. Set `max_questions=1` for single-question APIs. Use the [contract tests](tests/test_decisions.py) to check ordering, error handling and how duplicate questions share an answer before comparing providers. Thresholds need validation for each model and task.
 
 ## Judges
 
@@ -77,7 +119,7 @@ rorubin panel examples/kettle.json --cache runs/kettle
 rorubin critique examples/drafts.txt --cache runs/prose
 ```
 
-The command prepares missing request files together and exits 2 with their paths. Read each before sending. The digest pins bytes; it does not confer permission. For an authorised Cloud project with Vertex AI enabled, set up Application Default Credentials and install the optional dependencies in your environment:
+The command prepares missing request files together and exits 2 with their paths. Read each before sending. The digest identifies the exact file you reviewed. For an authorised Cloud project with Vertex AI enabled, set up Application Default Credentials and install the optional dependencies in your environment:
 
 ```sh
 python -m pip install google-auth requests
@@ -85,13 +127,15 @@ python -m rorubin.vertex "runs/kettle/$DIGEST.request" --project "$PROJECT" --sh
 rorubin panel examples/kettle.json --cache runs/kettle
 ```
 
-Here DIGEST is the reviewed filename stem and PROJECT is the authorised project ID. The explicit submission may incur charges. There is no paid fallback, quota discovery or automatic retry. The endpoint is a preview interface. The sender does not validate credits. The cache is a private record of requests and responses. Provider prompt-cache hits are separate and unverified. Do not trust third-party caches.
+Set `DIGEST` to the filename without `.request` and `PROJECT` to your authorised Google Cloud project ID. The explicit submission may incur charges. There is no paid fallback, quota discovery or automatic retry. The endpoint is a preview interface. The sender does not validate credits. The cache is a private record of requests and responses. Provider prompt-cache hits are separate and unverified. Do not trust third-party caches.
 
 ### Batch planning
 
-RoRubin collapses exact duplicate questions within one context, keeps their original positions and shares common material once per request. It budgets the actual serialised UTF-8 including JSON escaping and question IDs. The planner targets 198,000 bytes and at most 1,000 questions. It fills count-limited batches sequentially, otherwise balances large questions across a lower bound on the required batches, adding bins when necessary. A single oversized item or context must be split by the caller. Independent players share a turn; dependent turns wait for their observations. Decisions are restored by ID, never by response order. Repeated identical scores constitute one observation.
+If 30 people ask exactly the same question about the same text, RoRubin asks it once and returns the answer to all 30. To measure how often a model changes its mind, submit independent requests instead.
 
-`rorubin.batch.stats(prompts, context)` returns counts, bytes and digests without a provider. Translation reports include this preview by default. In the [mixed-width test](tests/test_translation.py), 10,000 unique questions fit ten requests, using 98.2% of the byte budget. This measures packing efficiency on one fixture. Tokenisation, network throughput and model quality require separate measurements.
+RoRubin groups questions that share a document. It counts the bytes in the encoded JSON, including question IDs and escaped characters. The defaults are 198,000 bytes and 1,000 questions per request. If one question and its document exceed the limit, split the document yourself. Answers can arrive in any order. RoRubin matches them by ID.
+
+Preview the number and size of requests with `rorubin.batch.stats(prompts, context)`. Translation reports include this preview. Changing which questions share a batch can change scores. [See the measured differences](study/VALIDATION.md).
 
 For compatibility with the original Gemini-shaped interface, pass a plain function as `judge` to the library. It receives a dictionary with `input` and `questions` keyed by ID, each with `instructions`. Return a mapping from the same IDs to `{"noul": 0.8}` style records. Scores must be finite numbers in [0,1]. A score answers the specific question, so high can mean a defect or a desirable action. Check task direction. The local token model is intended only for action labels. Its example training set has four samples and ignores persona goals.
 
@@ -107,7 +151,7 @@ rorubin test runs/one.json > runs/test_recorded.py
 PYTHONPATH=examples python -m unittest discover -s runs
 ```
 
-The generated test imports your trusted `adapter.factory` and checks the recorded sequence against the **current** implementation. Select traces that represent intended behaviour before freezing them. A bug trace is a reproduction, not an acceptance test until its expected outcome is corrected. Replay compares all supplied observations; unobserved state can drift. The first mismatch includes its reproducing prefix. The graph auditor uses breadth-first history search to find shortest witnesses, with a 20,000-signature limit.
+The generated test imports your trusted `adapter.factory` and checks the recorded sequence against the **current** implementation. Select traces that represent intended behaviour before freezing them. A bug trace is a reproduction, not an acceptance test until its expected outcome is corrected. Replay compares all supplied observations; unobserved state can drift. At the first difference, the report lists the moves needed to reproduce it. The graph search checks shorter routes first and stops after 20,000 distinct combinations of state and history.
 
 A game factory returns a fresh object with `reset(seed)`, `observe()` and `act(action_id)`. Observations use string `state`, optional `text`, `actions` mapping IDs to labels and optional terminal `end` such as `win` or `loss`. The first-listed policy uses insertion order. Random policy seeds are shared across profiles for comparison. Only a goal-conditioned judge interprets personality text. For that mode supply `--cache runs/judge --profiles profiles.json` where the file maps profile names to goals. The judge receives scene text, action labels, a short action history and the goal. Missing observations, illegal actions and unexpected terminal choices fail the run. The step limit is reported separately from successful completion.
 

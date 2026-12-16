@@ -1,4 +1,4 @@
-"""Segment-level risk triage. Use professional review for consequential text."""
+"""Find translation changes that a bilingual reader should check."""
 
 from collections import Counter, defaultdict
 from decimal import Decimal
@@ -204,7 +204,7 @@ def inspect(spec, judge=None, threshold=0.65):
                 issues.append(dict(rule="terminology", source=term, expected=approved))
         for literal in pair.get("keep", []):
             if not literal or not occurrences(literal, a):
-                raise ValueError("Unknown protected literal")
+                raise ValueError("Each phrase in keep must occur in the source text.")
             if occurrences(literal, a) != occurrences(literal, b):
                 issues.append(dict(rule="protected", expected=literal))
         row = dict(

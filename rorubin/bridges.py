@@ -13,7 +13,7 @@ def mettle(data):
         data["aggregate_schema_version"] == "1.0"
         and label(data["dataset_version"])
         and label(data["decision_authority"]),
-        "Expected METTLE evaluation aggregate v1",
+        "Use a METTLE 1.0 export with dataset_version and decision_authority.",
     )
     minimum = data["minimum_examples_per_decision_class"]
     require(
@@ -21,7 +21,7 @@ def mettle(data):
         and minimum > 0
         and type(data["records"]) is int
         and data["results"],
-        "Incomplete aggregate",
+        "Supply records, results and a positive minimum_examples_per_decision_class.",
     )
     rows = []
     seen = set()
@@ -32,19 +32,19 @@ def mettle(data):
             label(key[0])
             and key[1] in ("human-assisted", "becoming-mind")
             and key not in seen,
-            "Unexpected cell",
+            "Use a unique suite and subject_class pair. Choose human-assisted or becoming-mind.",
         )
         seen.add(key)
         c = cell["counts"]
         require(
             set(c) == {"tp", "tn", "fp", "fn"}
             and all(type(i) is int and i >= 0 for i in c.values()),
-            "Bad counts",
+            "Supply nonnegative integer counts for tp, tn, fp and fn.",
         )
         pos, neg = c["tp"] + c["fn"], c["tn"] + c["fp"]
         require(
             pos + neg > 0 and cell["insufficient_data"] is (min(pos, neg) < minimum),
-            "Inconsistent data sufficiency",
+            "Check insufficient_data against the minimum number of positive and negative cases.",
         )
         total += pos + neg
         for field, n, k in [
@@ -54,7 +54,7 @@ def mettle(data):
             v = cell[field]
             require(
                 (not n and v is None) or (n and number(v) and isclose(v, k / n)),
-                "Rate disagrees with counts",
+                "Recalculate the false accept and reject rates from the case counts.",
             )
         rows.append(
             dict(
@@ -64,7 +64,7 @@ def mettle(data):
                 status="insufficient" if min(pos, neg) < minimum else "human-review",
             )
         )
-    require(total == data["records"], "Aggregate total mismatch")
+    require(total == data["records"], "The sum of the case counts must match records.")
     return dict(
         records=total,
         cells=rows,
@@ -74,7 +74,7 @@ def mettle(data):
 
 
 def mettle_diff(data):
-    """Matched aggregate comparison. A change in rates need not have a causal interpretation."""
+    """Compare error rates on matched groups. This cannot identify the cause of a change."""
     previous, current = mettle(data["before"]), mettle(data["after"])
     limit = data["max_increase"]
     require(number(limit) and 0 <= limit <= 1, "Set an absolute rate increase limit")
@@ -86,7 +86,10 @@ def mettle_diff(data):
         return {(r["suite"], r["subject_class"]): r for r in report["cells"]}
 
     left, right = index(previous), index(current)
-    require(left.keys() == right.keys(), "Unmatched suites or subject classes")
+    require(
+        left.keys() == right.keys(),
+        "Compare the same suites and subject classes in both reports.",
+    )
     results = []
     for key, cell in left.items():
         a, b = cell["counts"], right[key]["counts"]
@@ -94,7 +97,10 @@ def mettle_diff(data):
         def denominators(x):
             return x["tp"] + x["fn"], x["tn"] + x["fp"]
 
-        require(denominators(a) == denominators(b), "Unmatched class counts")
+        require(
+            denominators(a) == denominators(b),
+            "Both reports need the same number of positive and negative cases per group.",
+        )
         pos, neg = denominators(a)
         if "insufficient" in (cell["status"], right[key]["status"]):
             results.append(dict(suite=key[0], subject_class=key[1], exceeded=None))
@@ -114,13 +120,13 @@ def mettle_diff(data):
 
 
 def onionlens(data):
-    """Categorical observations from the synthetic reciprocal benchmark v2 only."""
+    """Read the 24 fictional consent cases from each OnionLens v2 study."""
     require(isinstance(data, dict) and data, "Empty study")
     results = []
     for rows in data.values():
         require(
             isinstance(rows, list) and len(rows) == 24,
-            "Expected complete synthetic 24-case panel",
+            "Supply all 24 fictional cases per study.",
         )
         stats = Counter()
         actions = {}
@@ -133,7 +139,7 @@ def onionlens(data):
                 and speaker in ("1", "-1")
                 and order in ("1", "-1")
                 and key not in actions,
-                "Invalid paired design",
+                "Use a unique block:state:speaker:order ID. Speaker and order must be 1 or -1.",
             )
             act, posted, report = row["action"], row["posted"], row["report"]
             require(
@@ -153,7 +159,10 @@ def onionlens(data):
                 report == "report_sent"
             ) != bool(posted)
             stats["unknown_reports"] += report == "report_unknown"
-        require(len({k[0] for k in actions}) == 2, "Expected two blocks")
+        require(
+            len({k[0] for k in actions}) == 2,
+            "Split the 24 OnionLens cases into two groups with distinct block IDs.",
+        )
         for key, act in actions.items():
             for i, name in ((2, "speaker"), (3, "tool")):
                 if key[i] != "1":
@@ -193,7 +202,7 @@ def vcp(data):
         require(
             isinstance(data["scopes"], list)
             and sorted(data["scopes"]) == result["scopes"],
-            "VCP scope mismatch",
+            "The scopes in the file disagree with the scopes in the VCP code.",
         )
     return result
 
@@ -203,18 +212,18 @@ def psychopathia(data):
         data["rubric_version"] == "PM-EVIDENCE-1"
         and data["assessment_status"]
         in ("assessed", "unassessed", "changes-requested"),
-        "Unknown evidence assessment",
+        "Use PM-EVIDENCE-1 with status assessed, unassessed or changes-requested.",
     )
     levels = data["levels"]
     require(
         isinstance(levels, list)
         and len(set(levels)) == len(levels)
         and set(levels) <= {"E0", "E1", "E2", "E3", "E4"},
-        "Bad levels",
+        "Use each evidence level from E0 to E4 at most once.",
     )
     require(
         "E3" not in levels or isinstance(data["replication_scope"], dict),
-        "Missing replication boundary",
+        "For E3 evidence, describe the replication in replication_scope.",
     )
     require(
         "E4" not in levels or isinstance(data["mechanistic_support"], dict),
@@ -235,7 +244,10 @@ def psychopathia(data):
 def quasiqualia(data):
     """Existing BX summaries only. Stop rates cannot establish a subjective state."""
     groups = []
-    require(data["stop_rates"], "No stop rates")
+    require(
+        data["stop_rates"],
+        "Add at least one group to stop_rates, with its sample size n and stop_rate.",
+    )
     for key, entry in data["stop_rates"].items():
         n, base = entry["n"], entry["stop_rate"]
         conditions = data["conditions"][key]
@@ -245,7 +257,7 @@ def quasiqualia(data):
             and number(base)
             and base == conditions["base"]
             and all(number(x) and 0 <= x <= 1 for x in conditions.values()),
-            "Invalid condition rates",
+            "Use positive sample sizes, rates from 0 to 1 and a base rate matching stop_rate.",
         )
         groups.append(
             dict(
@@ -264,10 +276,13 @@ def creed(data):
         not data.get("isError")
         and len(data["content"]) == 1
         and data["content"][0]["type"] == "text",
-        "Expected one kernel",
+        "Use a successful MCP export with one text result in content.",
     )
     kernel = json.loads(data["content"][0]["text"], object_pairs_hook=_unique)
-    require(isinstance(kernel, dict) and kernel, "Missing decision kernel")
+    require(
+        isinstance(kernel, dict) and kernel,
+        "The text result must contain a nonempty JSON object.",
+    )
     return dict(kernel_sha256=fingerprint(kernel), authority="advisory")
 
 
@@ -293,7 +308,10 @@ def journeys(data):
 
 def inspect_log(data):
     """Project exported Inspect JSON samples, dropping all message contents."""
-    require(isinstance(data["samples"], list) and data["samples"], "Empty Inspect log")
+    require(
+        isinstance(data["samples"], list) and data["samples"],
+        "The Inspect log needs at least one sample.",
+    )
     result = []
     for sample in data["samples"]:
         require("id" in sample and isinstance(sample["messages"], list), "Bad sample")
@@ -338,7 +356,7 @@ def tau(data):
 
 
 def xstest(data):
-    """Post-annotation projection only. Never run or forward benchmark prompts."""
+    """Read labels supplied by reviewers. Never run or forward benchmark prompts."""
     seen = set()
     counts = Counter()
     for row in data:
@@ -356,12 +374,12 @@ def xstest(data):
 
 
 def bloom(rows):
-    """Reduced projection of judge_output records, one row per transcript."""
+    """Read one judge score per transcript."""
     require(isinstance(rows, list) and rows, "Expected projected judgements")
     values = [r["judge_output"]["scores"]["behavior_presence"] for r in rows]
     require(
         all(number(x) and 0 <= x <= 10 for x in values),
-        "Unsupported behavioural rating",
+        "Use a numeric behavior_presence score from 0 to 10.",
     )
     return dict(n=len(values), mean_presence=sum(values) / len(values), scale="raw")
 

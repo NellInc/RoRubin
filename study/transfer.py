@@ -7,6 +7,7 @@ import json
 import sys
 from .run import read
 from .trial import material, requests, blinded, Capture, SUITES, ARMS, schedule
+from .run import original_catalog
 from rorubin import lab
 from rorubin.judge import number, fingerprint, encode
 from rorubin.ledger import require
@@ -204,7 +205,7 @@ def replay(rows, scores, packets):
         return {f"q{i}": {"noul": scores[j]} for i, j in enumerate(packets[k][1])}
 
     judge = Capture(respond)
-    report = lab.run(blinded(rows), [judge], audit=0)
+    report = lab.run(blinded(rows), [judge], audit=0, registry=original_catalog())
     require(
         {r["case"]: r["scores"][judge.name] for r in report["rows"]} == scores,
         "Remapped answer",
@@ -247,7 +248,7 @@ def run(records):
     require(all(len(v) == 140 for v in scores.values()), "Incomplete pass")
     critical_rules = {
         r["id"]
-        for s in lab.pack()["suites"].values()
+        for s in original_catalog()["suites"].values()
         for r in s["rules"]
         if r["severity"] == "critical"
     }

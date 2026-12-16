@@ -1,4 +1,4 @@
-"""Versioned research packs, evidence-first evaluation and decision routing."""
+"""Check cases against a list of rules and show which ones need human review."""
 
 import json
 import re
@@ -31,7 +31,7 @@ def validate(data):
     require(
         set(data) == {"format", "name", "version", "suites"}
         and data["format"] == "rorubin.pack/1",
-        "Unknown pack format",
+        "Use a rorubin.pack/1 file with format, name, version and suites.",
     )
     require(
         label(data["name"]) and re.fullmatch(r"\d+\.\d+\.\d+", data["version"]),
@@ -81,7 +81,10 @@ def run(
     """A fact is a trusted external observation: true means failure, absent means unknown."""
     catalog = validate(registry) if registry is not None else pack()
     identity = fingerprint(catalog)
-    require(isinstance(cases, list) and cases, "No cases")
+    require(
+        isinstance(cases, list) and cases,
+        "Supply at least one case with an id and suite.",
+    )
     require(number(audit) and 0 <= audit <= 1, "Invalid audit fraction")
     require(
         len(judges) <= 2
@@ -97,7 +100,7 @@ def run(
         cid, name = case["id"], case["suite"]
         require(
             label(cid) and cid not in seen and name in catalog["suites"],
-            "Invalid case identity",
+            "Each case needs a unique id and a suite from rorubin lab catalog.",
         )
         seen.add(cid)
         suite = catalog["suites"][name]
@@ -108,7 +111,7 @@ def run(
             and selected
             and len(set(selected)) == len(selected)
             and set(selected) <= rules.keys(),
-            "Unknown or repeated rule",
+            "Use each rule once and choose rules from the selected suite.",
         )
         facts = case.get("facts", {})
         require(
@@ -285,7 +288,7 @@ def profile_diff(before, after):
 
 
 def followup(report):
-    """Surface the smallest factual dispute and construct a blinded source-status control."""
+    """List disputed cases and test whether naming the author changes the answer."""
     from .research import design
 
     work = []

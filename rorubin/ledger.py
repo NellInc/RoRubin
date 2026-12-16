@@ -1,4 +1,4 @@
-"""Replay scoped consent and evidence. No operation here can authorise a real action."""
+"""Check who gave permission for each action and whether anyone withdrew it."""
 
 from .judge import fingerprint
 
@@ -48,7 +48,10 @@ def replay(spec):
             require(actor in parties, "Unknown party")
         if op == "grant":
             until = event.get("until")
-            require(until is None or type(until) is int and until > i, "Invalid expiry")
+            require(
+                until is None or type(until) is int and until > i,
+                "Set until to an event number after the grant, or omit it.",
+            )
             permissions[key] = ("grant", until, i)
         elif op == "withdraw":
             permissions[key] = ("withdraw", None, i)
@@ -188,7 +191,7 @@ def adjudicate(record):
             )
             require(
                 event["disposition"] in ("uphold", "amend", "withdraw"),
-                "Invalid disposition",
+                "Choose uphold, amend or withdraw for the appeal.",
             )
             if event["disposition"] == "amend":
                 require(label(event.get("decision")), "Amended decision required")

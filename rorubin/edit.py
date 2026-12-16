@@ -2,12 +2,12 @@
 
 import re
 from collections import Counter
-from .prose import review, WORD
+from .prose import review, WORD, sentences
 from .judge import encode
 from .batch import resolve
 from .editorial import cues
 
-# Broad pattern families: soft suspicions, never automatic edits.
+# These phrases are clues. Check the sentence before editing.
 FRAMES = [
     r"\b(?:as (?:far as .{1,55}? (?:goes|is concerned)|for .{1,50}?)|when it comes to .{1,55}?|with (?:regard|respect) to .{1,50}?|regarding [^,\n]{2,60}),",
     r"\b(?:it (?:should|must|needs to) be (?:said|noted|mentioned)|(?:one|we|i) (?:can|could|should|must) (?:begin|start|say|point out|acknowledge)|there (?:are|is) (?:several|many|a number of|a variety of) (?:things|aspects|factors|ways))\b",
@@ -43,6 +43,10 @@ def second_pass(text, protected=()):
     from .prose import mask
 
     clean, ranges = mask(text, protected)
+    from .reader import cues as reader_cues
+
+    for rule, a, b, question in reader_cues(text, protected):
+        add(rule, a, b, question)
     waffle = {}
     for rule, a, b, question in cues(clean):
         if not any(a < end and b > start for start, end in ranges):
@@ -60,7 +64,7 @@ def second_pass(text, protected=()):
                     "Does the reader need the announcement before the information?",
                 )
     previous = []
-    for m in re.finditer(r"[^.!?\n]+[.!?]*", clean):
+    for m in sentences(clean):
         if any(m.start() < b and m.end() > a for a, b in ranges):
             continue
         words = WORD.findall(m[0].casefold())
@@ -97,11 +101,11 @@ def second_pass(text, protected=()):
 
 
 def revisions(brief, original, candidates, keep=(), judge=None):
-    """Compare to the incumbent. Never reward omission of a required detail."""
+    """Compare each edit with the original. Block edits that drop required phrases."""
     if not original.strip() or not candidates:
-        raise ValueError("Need source and alternatives")
+        raise ValueError("Supply original text and at least one alternative.")
     if any(not term.strip() or term not in original for term in keep):
-        raise ValueError("Anchor absent in source")
+        raise ValueError("Every phrase in keep must appear in the original.")
 
     def quantities(text):
         return Counter(

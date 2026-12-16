@@ -1,3 +1,3 @@
-"""RoRubin. Bring candidates and criteria; keep the final say."""
+"""Compare drafts, translations, products and game choices."""
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"

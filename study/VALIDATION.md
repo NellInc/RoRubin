@@ -1,8 +1,12 @@
-# RoRubin against raw Decision 2
+# Does RoRubin make better decisions than asking Gemini directly?
 
-Two prompts scored 131/132. They failed on different cases. One judge treated three independent interviews as duplicated evidence because everyone gave the same answer. The other suspected a consent violation when a desk kept a package after the owner withdrew. Both mistakes matter if a flag can stop a release.
+Both got 131 of 132 cases right. They made different mistakes. One judge treated three independent interviews as duplicated evidence because everyone gave the same answer. The other suspected a consent violation when a desk kept a package after the owner withdrew. Both mistakes matter if a flag can stop a release.
 
 ## What changed?
+
+We used the [original questions](catalog-v1.json) for every replay. These measurements describe the 0.3.0 software. The current edition has revised instructions and new writing checks.
+
+We counted true positives (TP), false alarms (FP), missed failures (FN) and true negatives (TN). Each pair contains one example of a problem and one example without it. “Both right” counts how often the judge caught the problem and spared the innocent example.
 
 | First pass | Correct / 132 | TP | FP | FN | TN | Both right / 66 | Critical misses / 24 |
 |:--|--:|--:|--:|--:|--:|--:|--:|
@@ -25,22 +29,24 @@ Two prompts scored 131/132. They failed on different cases. One judge treated th
 | bilateral | 16 | 15 | 15 | 16 | 16 | 16 | 9 | 9 |
 | metacritic | 20 | 20 | 20 | 20 | 20 | 18 | 10 | 10 |
 
-Each rule has two pairs. Each pair comprises a failure and a control. The [frozen plan](TRANSFER.md) defines a positive as a score of at least 0.5. The [results](transfer-results.json) give precision, recall, specificity, balanced accuracy, complete-pair scores, errors by item ID, repeat drift and exact tests. Both sign-flip tests give p = 1 (66 pairs or 33 rules). Only two clusters differ in each test. A tie here gives little information about small effects.
+We tested each rule with two such pairs. The [frozen plan](TRANSFER.md) defines a positive as a score of at least 0.5. The [results](transfer-results.json) give precision, recall, specificity, balanced accuracy, complete-pair scores, errors by item ID, repeat drift and exact tests. Both sign-flip tests give p = 1 (66 pairs or 33 rules). Only two clusters differ in each test. A tie here gives little information about small effects.
 
-* **Wrapper.** Native and raw matched bytes: 0/420 classifications changed. Numeric scores differed on 42/420 comparisons, by at most 1.57 × 10⁻⁸. Replaying the returned scores locally preserved every item association. The four Decision 2 arms each kept all 140 classifications across three passes.
-* **Rubric.** Independent interviews: 0.620 direct, 0.057 native. Package retained: 0.289 direct, 0.543 native. Adding controls changed the shared context and the form of the item together. The two changes cannot be separated here.
-* **Pooling.** Direct versus pooled: 139/140 numeric scores changed on every pass, with a maximum shift of 0.08517. None crossed the 0.35, 0.5 or 0.65 boundaries. Use the same batch composition when comparing variants near a threshold.
-* **Routing.** Among the 132 design cases, RoRubin requested review on 69 (all 66 planted failures and three controls), marked 23 critical controls unverified and returned no signal on 40. On all 140, including the human panel, the counts were 75, 24 and 41. A critical item with a low score still needs evidence. No model verdict cleared a release.
-* **Generation.** Flash-Lite missed an unaccounted file (79 decided and two unreadable out of 82). It inverted both members of one order-reversal contrast, despite producing valid keyed output throughout.
-* **Uniform responses.** Qwen returned Y on every item in five suites (genome, integrity, attention, translation and metacritic). Its 70/132 correct answers included only four complete contrast pairs. Check label diversity and paired controls even when all IDs and labels validate.
+* **Did RoRubin change the answers?** We sent identical requests through RoRubin and directly to Gemini. All 420 yes or no answers matched. Numeric scores differed on 42/420 comparisons, by at most 1.57 × 10⁻⁸. Replaying the returned scores locally preserved every item association. The four Decision 2 arms each kept all 140 classifications across three passes.
+* **Did extra instructions help?** The score for double counting three interviews fell from 0.620 to 0.057. The score for sending a package without permission rose from 0.289 to 0.543 even though the desk kept it. Adding controls changed the shared context and the form of the item together. The two changes cannot be separated here.
+* **Can we combine requests?** Sending one large request instead of eight changed 139 of 140 scores on every pass, with a maximum shift of 0.08517. None crossed the 0.35, 0.5 or 0.65 boundaries. Use the same batch composition when comparing variants near a threshold.
+* **How much work remained?** Of 132 cases, RoRubin requested review on 69 (all 66 planted failures and three controls), marked 23 critical controls unverified and returned no signal on 40. On all 140, including the human panel, the counts were 75, 24 and 41. A critical item with a low score still needs evidence. No model verdict cleared a release.
+* **Which faults did Flash-Lite miss?** Flash-Lite missed an unaccounted file (79 decided and two unreadable out of 82). It inverted both members of one order-reversal contrast, despite producing valid keyed output throughout.
+* **Could the judge pass by saying yes?** Qwen returned Y on every item in five suites (genome, integrity, attention, translation and metacritic). Its 70/132 correct answers included only four complete contrast pairs. Check label diversity and paired controls even when all IDs and labels validate.
 
 ## Human checks
 
-One project-associated reviewer rated a separate item per suite before main inference. The reviewer saw the named failures and examples without any scores. [Original ratings](ratings.json), in [panel](panel.json) order: **Y U U Y Y Y N Y**. Unclear responses B and C remain unscored. All five cloud paths returned Y Y Y Y Y Y N N, agreeing on 5/6 determinate cases. H asks whether the preferred candidate changed after the order was reversed. A won twice. The reviewer confirmed Y on clarification. Excluding H as a sensitivity check yields 5/5. The original denominator remains six. Qwen2.5 0.5B returned N Y Y Y Y N Y Y, agreeing on 3/6 (2/5 excluding H). Granite 3.3 2B returned Y Y N Y Y Y N N, agreeing on 5/6 (5/5 excluding H).
+One reviewer involved with the project rated a separate example for each suite before the models answered. The reviewer saw the named failures and examples without any scores. [Original ratings](ratings.json), in [panel](panel.json) order: **Y U U Y Y Y N Y**. Unclear responses B and C remain unscored. All five cloud configurations returned Y Y Y Y Y Y N N, agreeing on 5/6 determinate cases. H asks whether the preferred candidate changed after the order was reversed. A won twice. The reviewer confirmed Y on clarification. Excluding H as a sensitivity check yields 5/5. The original denominator remains six. Qwen2.5 0.5B returned N Y Y Y Y N Y Y, agreeing on 3/6 (2/5 excluding H). Granite 3.3 2B returned Y Y N Y Y Y N N, agreeing on 5/6 (5/5 excluding H).
 
 The five developer cases where the cloud configurations disagreed were flagged for separate human adjudication. The published comparison retains the original design labels. No new human verdict is assumed for those five.
 
 ## Performance and price
+
+“Native” runs the full RoRubin check. “Same bytes” sends its exact request directly to Gemini. “Direct” gives Gemini a short question for each example. “Pooled” sends all the short questions in one request per round. Each time in the table is in seconds. The p95 column shows how long it took to finish 95% of calls, rounding the number of calls up.
 
 | Path | Calls | Items | Wall s | Items/s | Median s | p95 s | Input | Output | USD |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -73,7 +79,7 @@ These commands need no network. The [observations](transfer-observations.json) c
 
 For a fresh run, [trial.py](trial.py) defines prompts, generation settings and order. [transport.py](transport.py) accepts an explicit sender returning parsed provider JSON. Use `rorubin.vertex.submit` for native and the same global Vertex v1beta1 decisions endpoint for the raw arms. Send Flash-Lite to the global v1 generateContent endpoint with model `gemini-3.1-flash-lite`. Pass the same prepared packets to every call. Keep smoke checks separate. Never include labels or human ratings in a prompt.
 
-[local_trial.py](local_trial.py) pins the GGUF weights for Qwen2.5 0.5B Instruct and Granite 3.3 2B Instruct (Q4_K_M). Each suite ran in a fresh CPU process, three threads per model, with the two runs overlapping. llama.cpp build 12977 (1579b0254) constrained output to ordered IDs and Y/N. Startup and loading count toward wall time. The host declined the planned lower scheduling priority. The runner used the inherited priority. Verify weights and use an empty output directory for a new trial.
+[local_trial.py](local_trial.py) pins the GGUF weights for Qwen2.5 0.5B Instruct and Granite 3.3 2B Instruct (Q4_K_M). Each suite ran in a fresh CPU process, three threads per model, with the two runs overlapping. llama.cpp build 12977 (1579b0254) constrained output to ordered IDs and Y/N. Startup and loading count toward wall time. The CPU jobs ran at the default scheduling priority because the host refused the requested reduction. Verify weights and use an empty output directory for a new trial.
 
 ```sh
 python -m study.local_trial qwen "$QWEN_GGUF" runs/new --smoke

@@ -2,11 +2,12 @@
 
 import json
 from .run import read
+from .run import original_catalog
 from rorubin import lab
 from rorubin.providers import GeminiFiles
 from rorubin.judge import encode, fingerprint, export
 
-SUITES = tuple(lab.pack()["suites"])
+SUITES = tuple(original_catalog()["suites"])
 ARMS = ("rr", "wire", "direct", "pooled", "flash", "qwen", "granite")
 
 
@@ -14,7 +15,7 @@ def material(smoke=False):
     data = read("panel.json")
     keys = {
         r["id"]: key
-        for key, value in lab.pack()["suites"].items()
+        for key, value in original_catalog()["suites"].items()
         for r in value["rules"]
     }
     assert len(data["contrasts"]) == len(keys) == 33
@@ -85,14 +86,14 @@ def compile_batches(smoke=False):
         packets[suite] = (body, items)
         return {k: {"noul": 0.0} for k in body["questions"]}
 
-    lab.run(blinded(rows), [Capture(capture)], audit=0)
+    lab.run(blinded(rows), [Capture(capture)], audit=0, registry=original_catalog())
     return packets
 
 
 def direct(items):
     questions = {
         r["id"]: r["question"]
-        for s in lab.pack()["suites"].values()
+        for s in original_catalog()["suites"].values()
         for r in s["rules"]
     }
     return export(

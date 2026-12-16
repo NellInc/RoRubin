@@ -1,4 +1,4 @@
-"""Vendor-neutral decision batches. Transport and authentication stay with the caller."""
+"""Connect a scoring service or exchange requests and answers as files."""
 
 from dataclasses import dataclass
 import json
@@ -38,7 +38,9 @@ class DecisionAPI:
             )
         for limit in (self.max_questions, self.max_bytes):
             if type(limit) is not int or limit <= 0:
-                raise ValueError("Expected positive integer provider limits")
+                raise ValueError(
+                    "Set max_questions and max_bytes to positive integers."
+                )
 
     def __call__(self, batch):
         ids = set(batch["questions"])

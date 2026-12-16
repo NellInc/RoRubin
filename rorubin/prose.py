@@ -51,6 +51,19 @@ def mask(text, protected=()):
     return "".join(masked), ranges
 
 
+def sentences(clean):
+    """Matching numbers across table rows are data, not repeated sentences."""
+
+    def table_row(match):
+        cells = match[0].split("|")[1:-1]
+        if sum(bool(re.fullmatch(r"\s*[\d,]+(?:\.\d+)?%?\s*", c)) for c in cells) >= 2:
+            return " " * len(match[0])
+        return match[0]
+
+    prose = re.sub(r"(?m)^[ \t]*\|[^\n]*\|[ \t]*$", table_row, clean)
+    return re.finditer(r"[^.!?\n]+[.!?]*", prose)
+
+
 def review(text, protected=()):
     clean, ranges = mask(text, protected)
     hits = []
@@ -74,7 +87,7 @@ def review(text, protected=()):
         for m in re.finditer(pattern, clean, re.I):
             flag(rule, *m.span(), why)
     previous = []
-    for m in re.finditer(r"[^.!?\n]+[.!?]*", clean):
+    for m in sentences(clean):
         sentence = m[0].strip()
         a = m.start() + len(m[0]) - len(m[0].lstrip())
         words = WORD.findall(sentence.lower())

@@ -1,4 +1,4 @@
-"""Replay a short action prefix in a cooperating engine. For trusted games only."""
+"""Start a trusted game and replay the moves leading to a chosen state."""
 
 import json
 import os
