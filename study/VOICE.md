@@ -29,3 +29,7 @@ Ordered request SHA-256:
 * Calibration: `501272b14bf28b6e9faf34c9798a249f0394f2cdce0f8b89278d2bf39878e431`
 * Test: `4ecb1c7ebb203c9f1d58d14e968c0ba99a024e0fcf8018c526c7235f9297d842`
 * Additional published passages: `2f9708564a7d2ac79ef2b0c85c84f6e47d798a7a05a5a09748b6346094966147`
+
+### Additional raw question after the main analysis
+
+The calibrated direct question missed every inserted gag on the test set. To check whether the baseline was unusually weak, we added one further direct question after seeing the results. It names the two faults and asks whether either is present. Keep the source panels, grouping, shared instruction and Watson profile unchanged. Score the negative judgement at 0.50 or above and at a threshold fitted on development with the same double weight for published endings, grid and tie rules. Report this comparison separately. It is exploratory.

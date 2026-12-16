@@ -227,3 +227,25 @@ def stats(rows, cal):
         method: interval(panels["watson"], panels[method]) for method in METHODS[:-1]
     }
     return reports
+
+
+CHALLENGE = "Is this ending generic filler or a forced joke? Flag a line that adds only a platitude or tacks on a gag without illuminating the point. Allow unusual metaphors, playful reversals and real insights."
+
+
+def challenge(cases, send):
+    out = []
+    for batch in groups(cases):
+        values = resolve(
+            [
+                CHALLENGE
+                + " "
+                + encode(
+                    dict(context=r["item"]["context"], text=r["item"]["text"])
+                ).decode()
+                for r in batch
+            ],
+            BRIEF,
+            lambda b: send("challenge", b),
+        )
+        out.extend(values)
+    return out
