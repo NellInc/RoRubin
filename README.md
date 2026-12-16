@@ -69,9 +69,11 @@ Two warnings in the first line: reflexive praise and a Claudism. What, precisely
 
 We once followed “Arrives today” with a joke about buying a ferry company. Our own style checks let it through. What has promising delivery got to do with owning the boat?
 
-Run `rorubin bollocks examples/bollocks.txt --defences examples/defences.json --cache runs/meaning` with the [batch instructions below](#use-gemini-decision-2). The [example defence](examples/defences.json) spells out the missing assumption. RoRubin asks whether it holds, then compares the joke with a plain sentence and with cutting it altogether. You can keep the joke.
+Try `rorubin bollocks examples/bollocks.txt --focus --cache runs/meaning` with the [batch instructions below](#use-gemini-decision-2). Add `--defences examples/defences.json` to [challenge the missing assumption](examples/defences.json) and compare rewriting the joke with cutting it.
 
-One direct question caught 95 of 104 planted faults. [Eight more specific questions](INTERFACES.md#the-bllocks-test) caught 101, but also flagged 26 of 104 passages we meant to keep. The report shows where the two readings disagree. [See the examples and mistakes](study/PAPER.md#the-bllocks-test).
+For a single disputed line, give RoRubin the setup. “I asked if he could bring it down here” makes rather more sense when the waiter says the soup is **on the house** than when he says it’s **hot**.
+
+Run `rorubin bollocks examples/lines.json --lines --cache runs/lines` to check a punchline and a conclusion. On a [fresh test](study/PAPER.md#does-the-punchline-fit), this mode caught 36 of 40 misplaced punchlines and objected to six we meant to keep. [Choose a review mode](INTERFACES.md#the-bllocks-test).
 
 Use [`reader`](INTERFACES.md#review-a-draft) to test what someone could reasonably infer from a rewrite. In the [side door example](examples/reader.json), a volunteer needs to know who may enter. One edit tells them to check membership cards and quietly drops *only*. You can require exact wording, supply likely misunderstandings and compare drafts in both orders. If the model changes its preference when the order flips, RoRubin abstains.
 

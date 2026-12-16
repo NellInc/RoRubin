@@ -3,7 +3,8 @@
 from hashlib import sha256
 import json
 import sys
-from .focus import ROOT, counts, replay, interval
+from .focus import ROOT, counts, replay
+from .meaning import interval
 from rorubin.batch import resolve
 from rorubin.ledger import require
 from rorubin.judge import fingerprint, encode
@@ -63,6 +64,7 @@ def evaluate(send):
                 flags = [r["status"] == "review" for r in responses]
                 for r, item in zip(batch, responses, strict=True):
                     r["uncertain"] = item["status"] == "uncertain"
+                    r["split"] = item["split"]
             else:
                 texts = [item["setup"] + " " + item["line"] for item in items]
                 flags = [
@@ -89,6 +91,15 @@ def summary(records):
     d["lines_minus_raw_pp"] = interval(panel("lines"), panel("raw"))
     d["uncertain"] = sum(r["uncertain"] for r in rows)
     d["uncertain_faults"] = sum(r["uncertain"] and r["expected"] for r in rows)
+    d["exploratory_review_split"] = {
+        k: dict(
+            flagged=len(subset), false_alarms=sum(not r["expected"] for r in subset)
+        )
+        for k, subset in (
+            ("split", [r for r in rows if r["lines"] and r["split"]]),
+            ("unanimous", [r for r in rows if r["lines"] and not r["split"]]),
+        )
+    }
     d["cost"] = {}
     for arm in ARMS:
         calls = [r for r in records if r["_arm"] == arm]
@@ -102,6 +113,11 @@ def summary(records):
 
 
 if __name__ == "__main__":
+    require(
+        sha256(RECORDS.read_bytes()).hexdigest()
+        == "4621c318f68dcf28ec48e01444dc6a793b231e8de1ee65a22f9f7117634c51da",
+        "Recorded answers changed",
+    )
     data = [json.loads(s) for s in RECORDS.read_text().splitlines()]
     result = summary(data)
     if sys.argv[1:] == ["--check"]:

@@ -2,7 +2,7 @@
 
 ## What a winning playthrough, a shorter sentence and a high score can hide
 
-**RoRubin technical report 01 · December 2026 · Working paper · Revision 5**
+**RoRubin technical report 01 · December 2026 · Working paper · Revision 6**
 
 Copyright © 2026 Nell Watson. All rights reserved.
 
@@ -16,7 +16,7 @@ A model can also recognise the better of two translations yet miss the same erro
 
 We tested 33 questions about reliability and consent. A short prompt and a longer set of instructions each produced 131 correct answers on 132 cases. They failed on different cases. Of those 132 cases, 92 still needed someone to check the evidence or resolve a warning.
 
-In a separate test of writing, asking eight questions instead of one caught six more faulty passages at the price of 24 additional false alarms. The single question gave the most correct answers overall. All these experiments used synthetic examples.
+In a test of writing, asking eight questions instead of one caught six more faulty passages at the price of 24 additional false alarms. We then tested a more selective review on 240 fresh passages. It caught 89 of 120 faults with one false alarm. A direct question caught 87 with four false alarms. In a follow-up, we marked the punchline and asked how it related to the setup. Three questions caught 36 of 40 misplaced punchlines, one question caught 33, and each approach raised six false alarms. All these experiments used synthetic examples.
 
 ### 1. Question
 
@@ -189,6 +189,42 @@ The first repeats the very mistake that prompted the experiment. Even on this sm
 
 On the [short ferry example](../examples/bollocks.txt), the direct question scored the joke 0.035 and the specific question about wit scored it 0.512. The report therefore shows a disagreement. In a longer draft the joke fell below the threshold. Our old batching paragraph also fell short: 0.312 from the direct question and 0.418 at most from the eight. The [development records](meaning-development.jsonl) preserve the short example, the supplied defence and the batching paragraph separately from the benchmark.
 
+### Does the punchline fit?
+
+> The waiter said the soup was on the house. I asked if he could bring it down here.
+
+Change “on the house” to “hot”. The second sentence is still grammatical. It may even be a perfectly reasonable request. What has gone missing is the joke.
+
+**First trial: read the passage.** We used the earlier examples to develop a five-question review. We tried four prompt variants, including two that asked for positive evidence of wordplay. We then [froze the method](FOCUS.md) at `5bc4f11` before scoring [120 new pairs](focus-pairs.json). Each pair contained one intended fault and one control. Half changed the ending. Half changed the setup and kept the ending identical. The judge saw each passage separately from its partner. It received no labels or explanations. We compared three ways of asking Gemini Decision 2 about the same passages.
+
+The focused check asks whether a line contains faulty reasoning, whether a punchline is forced, whether a premise is missing, whether wordplay explains the line and whether there is a broader fault. It can flag a reasoning error directly. A complaint about a joke needs a second objection to the connection between setup and ending. We kept the original eight questions and single direct question unchanged.
+
+| Method | Forced jokes caught / 60 | Reasoning faults caught / 60 | False alarms / 120 | Both readings right / 120 | Correct / 240 | Input tokens | Seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Raw, one question | 35 | 52 | 4 | 84 | 203 | 19,363 | 3.96 |
+| Original eight | 39 | 57 | 31 | 68 | 185 | 169,784 | 5.30 |
+| Focused | 36 | 53 | 1 | 88 | 208 | 101,055 | 4.88 |
+
+The focused check cut false alarms from 31 to one compared with the eight questions alone, at the cost of missing seven more faults. The previous software showed the direct result alongside the eight. Requiring both to object would have caught 82 faults with one false alarm. Inspecting every disagreement too would have caught 101 with 34 false alarms. These are different workloads for an editor.
+
+Compared with raw Decision 2, the focused check got five more answers right, a gain of 2.08 percentage points (95% paired interval: −1.25 to 5.42). Compared with the eight questions alone, the gain was 9.58 points (5.00 to 14.17). The focused batch included the raw question. Its answer crossed the threshold on five passages when the surrounding questions changed. The observed advantage over raw is too small to establish a dependable improvement.
+
+The focused check caught 26 of 30 forced jokes when we changed the ending and only 10 of 30 when we changed the setup. Fourteen of the 61 passages it excused as possible wordplay were intended faults. This prompted a second experiment.
+
+**Second trial: name the job of the line.** We [froze a follow-up](CONNECTION.md) at `17de62d`. We wrote [80 more pairs](connection-pairs.json), including the soup example. Each kept the final line fixed. We told both the raw judge and RoRubin where the setup ended and whether to expect a punchline or a conclusion. Raw received one question tailored to that task. RoRubin asked three: is there a gap, is there a positive reason the line fits, and would the joke need a different setup or the argument admit a counterexample? Two objections triggered review. As a comparison, the focused check read the same sentences without the labels.
+
+| Method | Forced jokes caught / 40 | Reasoning faults caught / 40 | False alarms on jokes / 40 | False alarms on arguments / 40 | Correct / 160 | Input tokens | Seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Focused, unmarked | 18 | 32 | 3 | 0 | 127 | 66,212 | 3.67 |
+| Raw, role supplied | 33 | 40 | 6 | 4 | 143 | 12,992 | 2.23 |
+| Three questions, role supplied | 36 | 40 | 6 | 5 | 145 | 45,424 | 4.30 |
+
+The three questions got both versions of the soup joke right. The raw judge let the misplaced punchline through. The advantage was 1.25 percentage points overall (95% paired interval: −3.12 to 5.62). Raw caught every unsupported conclusion here and made one fewer false accusation. It also used less than a third as many input tokens. Marking the role and changing the prompts happened together. We cannot assign the improvement over unmarked text to the label alone.
+
+One false alarm illustrates why we show the dissenting answer. “The post office said my letter needed more stamps. I jumped on it twice for good measure.” Two questions objected, while the question asking whether the joke had a specific basis scored the connection at 0.905. On inspection after scoring, four of the 16 split warnings and seven of the 71 unanimous warnings were false alarms. Unanimity among prompts to one model is weak evidence of independent agreement.
+
+**Scope.** The same generative assistant developed the questions, wrote the examples and assigned the intended answers. Some purportedly bad jokes have other readings. No independent readers settled those disputes. We counted uncertain results as unflagged, including four faults among seven uncertain passages in the first focused trial and one among seven for the three questions in the second. For each interval we resampled whole pairs 10,000 times. Timings sum serial submissions, ten requests per method in the first trial and eight in the second. They exclude authentication, preparation and development runs.
+
 ### 7. Implications and limitations
 
 **An error in our own documentation.** We used to introduce the batching experiment this way:
@@ -210,6 +246,8 @@ Select the material before adjusting the methods. For each genre, use at least t
 Count the different faults reproduced in each game and how often the preferred edit loses a required fact. Secondary outcomes: task completion, behavioural diversity, replay drift, false positives on purposeful repetition, review time and cost per independently confirmed defect. Report paired differences and intervals clustered by environment or source document, never by repeated deterministic rollout. Publish model versions, prompt fingerprints and actual metered calls. Use a separate human panel to adjudicate contested trade-offs.
 
 ### Reproduction
+
+Run `python -m study.focus --check` and `python -m study.connection --check` for the two follow-ups. The [first results](focus-results.json) and [second results](connection-results.json) include errors by task and provider usage. The [first responses](focus-observations.jsonl) and [second responses](connection-observations.jsonl) preserve scores in request order with the digest of each request.
 
 Run `python -m study.meaning --check` to reconstruct the 24 requests, verify the saved answers and reproduce the [results](meaning-results.json). The [paired passages](meaning-pairs.json) and [recorded scores](meaning-observations.jsonl) are public. Replay uses no network.
 

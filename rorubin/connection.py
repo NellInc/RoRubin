@@ -38,7 +38,13 @@ def audit_lines(items, judge):
     for i, item in enumerate(items, 1):
         rules = CHECKS[item["purpose"]]
         scores = {k: next(values) for k in rules}
-        strength = sorted([scores["gap"], 1 - scores["fit"], scores["repair"]])[1]
+        objections = {
+            "gap": scores["gap"],
+            "lack_of_fit": 1 - scores["fit"],
+            "repair": scores["repair"],
+        }
+        strength = sorted(objections.values())[1]
+        votes = [k for k, v in objections.items() if v >= 0.5]
         status = (
             "review"
             if strength >= 0.5
@@ -47,6 +53,15 @@ def audit_lines(items, judge):
             else "no-signal"
         )
         out.append(
-            dict(item=i, evidence=item, scores=scores, status=status, strength=strength)
+            dict(
+                item=i,
+                evidence=item,
+                scores=scores,
+                status=status,
+                strength=strength,
+                objections=votes,
+                split=len(votes) in (1, 2),
+                questions=rules.copy(),
+            )
         )
     return out

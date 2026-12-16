@@ -1,0 +1,117 @@
+{
+  "all": {
+    "raw": {
+      "tp": 73,
+      "fp": 10,
+      "fn": 7,
+      "tn": 70,
+      "correct": 143,
+      "pairs": 63
+    },
+    "lines": {
+      "tp": 76,
+      "fp": 11,
+      "fn": 4,
+      "tn": 69,
+      "correct": 145,
+      "pairs": 65
+    },
+    "focused": {
+      "tp": 50,
+      "fp": 3,
+      "fn": 30,
+      "tn": 77,
+      "correct": 127,
+      "pairs": 48
+    }
+  },
+  "joke": {
+    "raw": {
+      "tp": 33,
+      "fp": 6,
+      "fn": 7,
+      "tn": 34,
+      "correct": 67,
+      "pairs": 27
+    },
+    "lines": {
+      "tp": 36,
+      "fp": 6,
+      "fn": 4,
+      "tn": 34,
+      "correct": 70,
+      "pairs": 30
+    },
+    "focused": {
+      "tp": 18,
+      "fp": 3,
+      "fn": 22,
+      "tn": 37,
+      "correct": 55,
+      "pairs": 16
+    }
+  },
+  "argument": {
+    "raw": {
+      "tp": 40,
+      "fp": 4,
+      "fn": 0,
+      "tn": 36,
+      "correct": 76,
+      "pairs": 36
+    },
+    "lines": {
+      "tp": 40,
+      "fp": 5,
+      "fn": 0,
+      "tn": 35,
+      "correct": 75,
+      "pairs": 35
+    },
+    "focused": {
+      "tp": 32,
+      "fp": 0,
+      "fn": 8,
+      "tn": 40,
+      "correct": 72,
+      "pairs": 32
+    }
+  },
+  "lines_minus_raw_pp": [
+    1.25,
+    -3.12,
+    5.62
+  ],
+  "uncertain": 7,
+  "uncertain_faults": 1,
+  "exploratory_review_split": {
+    "split": {
+      "flagged": 16,
+      "false_alarms": 4
+    },
+    "unanimous": {
+      "flagged": 71,
+      "false_alarms": 7
+    }
+  },
+  "cost": {
+    "raw": {
+      "requests": 8,
+      "questions": 160,
+      "tokens": 12992,
+      "seconds": 2.2261
+    },
+    "lines": {
+      "requests": 8,
+      "questions": 480,
+      "tokens": 45424,
+      "seconds": 4.2969
+    },
+    "focused": {
+      "requests": 8,
+      "questions": 800,
+      "tokens": 66212,
+      "seconds": 3.6697
+    }
+  }
+}

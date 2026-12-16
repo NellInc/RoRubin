@@ -62,8 +62,10 @@ def _main():
         c.add_argument(
             "source",
             type=Path,
-            help="UTF-8 text file"
-            if name in ("lint", "critique", "bollocks")
+            help="UTF-8 draft, or a JSON list for --lines"
+            if name == "bollocks"
+            else "UTF-8 text file"
+            if name in ("lint", "critique")
             else "JSON file with original, reader and task; see examples/reader.json"
             if name == "reader"
             else "JSON input file",

@@ -60,7 +60,23 @@ For a test of specific choices use `reader`. Ask about both the rule and the lik
 
 ### The B\*llocks Test
 
-Run `rorubin bollocks draft.txt --cache runs/meaning`. Blank lines separate paragraphs. The [batch instructions](README.md#use-gemini-decision-2) explain how to inspect requests, submit them and read the results. To use a different service, add `--provider` and a versioned name and follow the [adapter instructions](#bring-your-own-decision-api).
+The [batch instructions](README.md#use-gemini-decision-2) explain how to inspect requests, submit them and read the results. To use a different service, add `--provider` and a versioned name and follow the [adapter instructions](#bring-your-own-decision-api).
+
+#### Read a draft with fewer interruptions
+
+Run `rorubin bollocks draft.txt --focus --cache runs/focus`. Blank lines separate paragraphs. The judge sees up to 500 characters from the preceding three paragraphs. It scores five questions together. In Python, use `rorubin.bollocks.review(text, judge, focus=True)`. For unrelated passages, call `rorubin.focus.focused(passages, judge, independent=True)`.
+
+A logical objection can trigger review on its own. A complaint about a joke or a general objection must also pass a second test: would explaining the line expose an unsupported leap? The usual cutoff is 0.50. Evidence of wordplay (at least 0.40) can override the general objection when the forced-joke score is below 0.50 and the logic score is below 0.35. The `wordplay` status means the model found a possible defence. Check it yourself. In our [first trial](study/focus-results.json), 14 of the 61 passages it protected were intended faults.
+
+#### Check a particular punchline or conclusion
+
+Run `rorubin bollocks examples/lines.json --lines --cache runs/lines`. The [input](examples/lines.json) is a list of objects. Give each a `setup`, a `line` and a `purpose` of `joke` or `argument`. Choose `argument` only for a conclusion that should follow from those premises. A story can legitimately introduce a new fact. In Python, use `rorubin.connection.audit_lines(items, judge)`.
+
+The report quotes each item and the three questions. High `gap` and `repair` scores count against the line. High `fit` counts in its favour. The median of gap, 1 minus fit, and repair sets the status: `review` at 0.50, `uncertain` from 0.35 up to 0.50, otherwise `no-signal`. When `split` is true, inspect the dissenting answer. All three come from the same model. These scores do not measure how funny a joke is. Use `--defences` only with paragraph input.
+
+#### Run the original eight checks
+
+Run `rorubin bollocks draft.txt --cache runs/meaning`. This remains the default for existing scripts.
 
 First RoRubin asks eight questions about each paragraph in context. It also asks one broad question about the paragraph on its own. A line such as “Arrives today” may look fine until you see the delivery estimate it replaced.
 
