@@ -25,4 +25,5 @@ jobs:
       - run: python -m study.connection --check
       - run: python -m study.field --check
       - run: python -m study.taste --check
+      - run: python -m study.voice --check
       - run: python -m study.self_review --check

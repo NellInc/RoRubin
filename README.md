@@ -79,6 +79,16 @@ Run `rorubin taste study/taste-desk.json --cache runs/taste` with the [batch ins
 
 On [400 headline jokes](study/PAPER.md#would-you-run-it), RoRubin flagged 28 more low-rated attempts than a direct Gemini Decision 2 question calibrated on separate examples. Both flagged 61 of the 200 higher-rated jokes. Keep an editor in the loop.
 
+### Would you cut the joke?
+
+> The last bus leaves at 6.10. The factory shift ends at 6.15. Somewhere, a stopwatch is laughing.
+
+Cut the stopwatch. The timetable makes the point.
+
+Try `rorubin taste examples/essay.json --voice watson --cache runs/watson`. The [Watson profile](INTERFACES.md#watson-essay-profile) checks for tacked-on jokes and interchangeable prose. It also shows what you might lose by cutting the line.
+
+We calibrated on 15 of Nell Watson’s essays published before 2023. On [30 other essays](study/PAPER.md#calibrating-to-one-writer), it flagged 28 of 30 jokes and 23 of 30 filler lines we wrote for the test. It also questioned two of Watson’s own sentences.
+
 ### The B\*llocks Test
 
 We once followed “Arrives today” with a joke about buying a ferry company. Our own style checks let it through. What has promising delivery got to do with owning the boat?

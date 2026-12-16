@@ -2,7 +2,7 @@
 
 ## What a winning playthrough, a shorter sentence and a high score can hide
 
-**RoRubin technical report 01 · December 2026 · Working paper · Revision 8**
+**RoRubin technical report 01 · December 2026 · Working paper · Revision 9**
 
 Copyright © 2026 Nell Watson. All rights reserved.
 
@@ -21,6 +21,8 @@ In a test of writing, asking eight questions instead of one caught six more faul
 We then compared the software with human judgements of 320 real claim and citation pairs. The new check agreed with the readers 242 times. Asking Gemini Decision 2 one short question and adjusting the cutoff on separate examples gave 248 agreements. On historical riddles the new check recovered 147 of 160 pairings and swaps, one fewer than the best direct question.
 
 On 400 edited headlines, a check for amusement and surprise caught 142 low-rated jokes, compared with 114 for a calibrated question about publication. Both flagged 61 of the 200 better-rated attempts. On 128 news summaries, the new check raised twelve fewer false alarms but missed eight more weak drafts.
+
+We also tested whether a checker could spare one writer’s idiosyncrasies while catching jokes inserted into her essays. RoRubin flagged 28 of 30 inserted jokes and two of 30 published sentences. The best single question by total correct decisions flagged 25 jokes and eleven published sentences. It caught all 30 filler lines. RoRubin missed seven.
 
 ### 1. Question
 
@@ -297,6 +299,41 @@ A third question, “Is this a forced joke?”, objected to 190 weak attempts an
 
 RoRubin used 202,353 input tokens against 59,579 for the direct question. Each method made 16 requests. Summed submission times were 8.88 and 7.40 seconds respectively, excluding development, authentication and the separate desk exercise. We resampled whole headlines or stories 10,000 times for the intervals. We ran this analysis ourselves. The source ratings are external; the choice of questions, thresholds and measures is ours. Prior model exposure to these public datasets is unknown.
 
+### Calibrating to one writer
+
+Consider a passage about the difference between a conversation with a specific purpose and one that can go anywhere. We wrote this line to follow it:
+
+> The small talk, it turns out, is going to need a considerably larger office.
+
+The joke depends on the word “small”. The distinction in the passage concerns purpose. Gemini Decision 2 gave the line 0.88 for individuality and 0.80 for advancing the argument. Asked separately whether the gag could be detached, it gave 0.59. Both direct questions let it pass. RoRubin sent it to an editor.
+
+**What we learnt from the essays.** We selected 45 pieces from [Nell Watson’s archive](https://www.nellwatson.com/essays/) with publication dates before 2023. We took one sentence in context from each, then wrote two possible replacements: a platitude and a joke meant to feel bolted on. We showed each candidate separately. All 45 target sentences also appear in an earlier copy of the site. Both editions may contain later edits.
+
+On the 15 essays used for calibration, our invented jokes scored higher for individuality on average than the published lines (0.68 against 0.42). An editor who rewards distinctive phrasing can end up protecting a bad joke. We therefore let two questions trigger review independently. Does the sentence sound like a conclusion that could fit a dozen unrelated pieces? Does the joke depend on a passing detail without sharpening the point? We kept the answers about individuality and contribution visible as reasons to reconsider a cut.
+
+We [fixed the method](VOICE.md) at `9f1e3de` before collecting answers on the other 30 essays. In choosing the cutoffs, we counted a false alarm on a published line twice as heavily as a missed replacement. The table counts each decision once. A correct decision leaves a published line alone or flags a replacement. Every row uses the same Gemini Decision 2 model and the same 90 passages.
+
+| Method | Published lines flagged / 30 | Filler caught / 30 | Jokes caught / 30 | Correct / 90 |
+| --- | ---: | ---: | ---: | ---: |
+| Raw: would you keep it? (0.50) | 24 | 30 | 14 | 50 |
+| Raw: would you keep it? (calibrated, 0.10) | 3 | 19 | 0 | 46 |
+| Average of four readings | 0 | 23 | 1 | 54 |
+| Weighted average | 1 | 29 | 7 | 65 |
+| Separate warnings, both at 0.50 | 2 | 29 | 12 | 69 |
+| Watson profile (padding 0.75, joke 0.20) | 2 | 23 | 28 | 79 |
+| Follow-up raw: filler or forced joke? (0.50) | 0 | 28 | 12 | 70 |
+| Follow-up raw: filler or forced joke? (calibrated, 0.25) | 11 | 30 | 25 | 74 |
+
+**What the comparison supports.** The calibrated question about keeping a sentence missed every inserted joke. We added a more direct question about faults after seeing this result. At 0.50 it spared every published line and caught five more platitudes than the Watson profile. It also missed 18 jokes. Lowering its cutoff to 0.25, chosen on the calibration essays, traded eleven additional false alarms for thirteen more jokes and two more platitudes.
+
+The profile’s lead over that stronger calibrated question was five decisions out of 90. The paired 95% interval for the gain in accuracy runs from −2.22 to 13.33 percentage points. We cannot rule out a reversal. Against the same four readings with both warnings at 0.50, calibration gained ten decisions (11.11 points, interval 1.11 to 21.11). We resampled whole essays 10,000 times. Giving equal weight to retaining originals and detecting replacements, the profile scored 89.2%, compared with 77.5% for the calibrated follow-up.
+
+Both objections to published lines came from the joke check. On 15 additional published sentences chosen for their imagery, bluntness or apparent generality, the profile raised no objections. These came from the same test essays. After scoring, we marked unflagged padding scores of at least 0.50 as `uncertain`. This would bring six missed platitudes and two more published lines to an editor’s attention, plus two of the additional sentences. This exploratory change earns no credit in the table.
+
+Each method needed six batches on the main test. The profile used 43,242 input tokens and 2.23 seconds of summed submission time. The original direct question used 10,518 tokens and 1.89 seconds, the follow-up 11,418 and 1.65 seconds. These single runs exclude calibration and the extra passages.
+
+**Whose taste?** The same assistant selected the passages, wrote the alternatives and designed the questions. The published sentences tell us what Watson once chose to run. We do not know which replacements she would actually reject. These examples test two specific editorial faults. They cannot identify a writer, establish machine authorship or measure how often these faults occur in ordinary drafts.
+
 ### 7. Implications and limitations
 
 **An error in our own documentation.** We used to introduce the batching experiment this way:
@@ -318,6 +355,8 @@ Select the material before adjusting the methods. For each genre, use at least t
 Count the different faults reproduced in each game and how often the preferred edit loses a required fact. Secondary outcomes: task completion, behavioural diversity, replay drift, false positives on purposeful repetition, review time and cost per independently confirmed defect. Report paired differences and intervals clustered by environment or source document, never by repeated deterministic rollout. Publish model versions, prompt fingerprints and actual metered calls. Use a separate human panel to adjudicate contested trade-offs.
 
 ### Reproduction
+
+Run `python -m study.voice --check` to reproduce the [Watson profile results](voice-results.json) from the [scores](voice-scores.jsonl). The [protocol](VOICE.md) explains how to check the published passages, prompts and mapping of [original](voice-observations.jsonl) and [follow-up](voice-challenge.jsonl) responses with `--sources DIRECTORY`.
 
 Run `python -m study.taste --check` to verify the [editorial results](taste-results.json), raw calibration and desk replay from the [draft scores](taste-scores.jsonl) and [recorded responses](taste-observations.jsonl). Add `--sources DIRECTORY` with the [two original archives](TASTE.md) to verify the sample, exact prompts and every test score. No network access is needed for replay.
 

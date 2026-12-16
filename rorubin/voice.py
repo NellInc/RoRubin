@@ -1,7 +1,7 @@
 """Assess an essay ending against the passage that precedes it."""
 
 from .batch import resolve
-from .judge import encode, number
+from .judge import encode
 from .ledger import label, require
 
 BRIEF = (
@@ -53,12 +53,17 @@ def verdict(scores, limits):
     return [k for k, t in limits.items() if scores[k] >= t]
 
 
+def borderline(scores):
+    return not verdict(scores, WATSON) and scores["padding"] >= 0.5
+
+
 def review(items, judge):
     rows = []
     for i, (item, scores) in enumerate(
         zip(items, readings(items, judge), strict=True), 1
     ):
         triggers = verdict(scores, WATSON)
+        uncertain = borderline(scores)
         defence = [k for k in ("advance", "voice") if scores[k] >= 0.5]
         rows.append(
             dict(
@@ -67,10 +72,16 @@ def review(items, judge):
                 profile="watson",
                 scores=scores,
                 thresholds=dict(WATSON),
-                status="review" if triggers else "no-signal",
+                status="review"
+                if triggers
+                else "uncertain"
+                if uncertain
+                else "no-signal",
                 triggers=triggers,
-                counterevidence=defence if triggers else [],
-                questions={k: QUESTIONS[k] for k in triggers},
+                counterevidence=defence if triggers or uncertain else [],
+                questions={
+                    k: QUESTIONS[k] for k in (["padding"] if uncertain else triggers)
+                },
             )
         )
     return rows

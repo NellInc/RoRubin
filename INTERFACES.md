@@ -69,6 +69,16 @@ Below 0.50 the result is `review`. Otherwise it is `no-signal`. Each result incl
 
 For a more selective read, try `--bar 0.70` or `bar=0.70` in Python. Raising the bar sends more drafts to review. It reuses the same cached decisions. The published comparisons use 0.50.
 
+#### Watson essay profile
+
+Run `rorubin taste examples/essay.json --voice watson --cache runs/watson` or call `rorubin.voice.review(items, judge)`. Put the preceding passage in `context` and one proposed next sentence in `text`. Use the [same three fields](examples/essay.json) for every item. The judge sees neither `kind` nor the profile name. Both kinds get all four questions. Omit `--bar` because this profile uses separate cutoffs.
+
+* `review`: the padding score reaches 0.75 or the detachable joke score reaches 0.20. Check `triggers` for the reason and `questions` for what to ask before cutting.
+* `uncertain`: neither test triggered, but padding reached 0.50. This optional second look was added after the experiment. The benchmark counts only `review` as a flag.
+* `no-signal`: neither warning applies. The piece may still need work.
+
+For either warning, `counterevidence` lists signs that the line adds something (`advance`) or sounds distinctive (`voice`), each at 0.50 or above. A joke can be distinctive and still get in the way. Nothing is deleted. The [cutoffs](study/VOICE.md) come from Gemini Decision 2. Check them on your own material before using another judge. The scores cannot establish who wrote a passage.
+
 ### The B\*llocks Test
 
 The [batch instructions](README.md#use-gemini-decision-2) explain how to inspect requests, submit them and read the results. To use a different service, add `--provider` and a versioned name and follow the [adapter instructions](#bring-your-own-decision-api).

@@ -1,11 +1,10 @@
 """A reference profile from published essays. No essay text is stored in this study."""
 
-from collections import defaultdict
 from hashlib import sha256
 from html import unescape
 import json
 import re
-from .focus import ROOT, replay
+from .focus import ROOT
 from .meaning import interval
 from rorubin.batch import resolve
 from rorubin.judge import fingerprint, encode
@@ -178,6 +177,8 @@ def guardrails(rows):
 def flagged(row, method, cal):
     from rorubin.voice import verdict, WATSON
 
+    if method in ("challenge", "challenge_tuned"):
+        return row["challenge"] >= (0.5 if method == "challenge" else cal["challenge"])
     if method == "raw":
         return row["raw"] < 0.5
     if method == "calibrated":
@@ -195,7 +196,16 @@ def flagged(row, method, cal):
     return bool(verdict(row["voice"], WATSON))
 
 
-METHODS = ("raw", "calibrated", "equal", "weighted", "generic", "watson")
+METHODS = (
+    "raw",
+    "calibrated",
+    "equal",
+    "weighted",
+    "generic",
+    "challenge",
+    "challenge_tuned",
+    "watson",
+)
 
 
 def stats(rows, cal):
@@ -249,3 +259,152 @@ def challenge(cases, send):
         )
         out.extend(values)
     return out
+
+
+PINS = {
+    "voice-panel.json": "25952cce583dc7179635b3b649e37ada2137f6c6970f52a9b0ded9213718167c",
+    "voice-scores.jsonl": "10bb663d530684b9fae1426b1ab96ffe837e5dee37c92150fe837ee586ff5639",
+    "voice-observations.jsonl": "c3d2c2d0fe2427617771c22a2f7f289a986c6e1f84ce6811e1c8356af0a9fea6",
+    "voice-challenge.jsonl": "7dcf6c88a3c37c29991b696a09707f829aa2bdc74b337cfb2c12cb7a92652af6",
+}
+ORIGINAL = {
+    "dev": "501272b14bf28b6e9faf34c9798a249f0394f2cdce0f8b89278d2bf39878e431",
+    "test": "4ecb1c7ebb203c9f1d58d14e968c0ba99a024e0fcf8018c526c7235f9297d842",
+    "extra": "2f9708564a7d2ac79ef2b0c85c84f6e47d798a7a05a5a09748b6346094966147",
+}
+SECOND = {
+    "dev": "df2c5b42bfb0b4c8a831d7ff63f86e97f795a06663b156aeb19e2b67ee386abb",
+    "test": "c421c30e5dfbd67bb53d316403d89a47711e5c29d8e370b87c3edce1cff8f7bc",
+    "extra": "716e5c18984bfbf673435ea8fa56bb1b2da8f24cf0d14a01ee540887239fe480",
+}
+
+
+def load(name):
+    return [
+        json.loads(s) for s in (ROOT / name).read_text(encoding="utf8").splitlines()
+    ]
+
+
+def tune(dev):
+    from rorubin.voice import WATSON
+
+    def utility(i):
+        keep = sum(r["tag"] == "published" and r["challenge"] < i / 100 for r in dev)
+        found = sum(r["tag"] != "published" and r["challenge"] >= i / 100 for r in dev)
+        return 2 * keep + found, keep, -abs(i - 50), -i
+
+    limits = guardrails(dev)
+    require(limits == WATSON, "Profile changed")
+    return dict(
+        fit(dev), limits=limits, challenge=max(range(5, 100, 5), key=utility) / 100
+    )
+
+
+def summary(folder=None, ratings=None):
+    from .taste import checked
+    from rorubin.voice import borderline
+
+    for name, digest in PINS.items():
+        require(
+            sha256((ROOT / name).read_bytes()).hexdigest() == digest,
+            "Changed data: " + name,
+        )
+    scores = load("voice-scores.jsonl")
+    dev, test, extra = scores[:45], scores[45:135], scores[135:]
+    require(
+        len(scores) == 150
+        and not {r["pair"] for r in dev} & {r["pair"] for r in test + extra},
+        "Essay overlap",
+    )
+    require(
+        {r["pair"] for r in extra} <= {r["pair"] for r in test},
+        "Unexpected additional essays",
+    )
+    cal = tune(dev)
+    result = dict(
+        calibration=cal,
+        development=stats(dev, cal),
+        test=stats(test, cal),
+        additional_flags={k: sum(flagged(r, k, cal) for r in extra) for k in METHODS},
+        exploratory_borderline={
+            k: sum(r["tag"] == k and borderline(r["voice"]) for r in test + extra)
+            for k in (*TAGS, "extra")
+        },
+        usage={},
+    )
+    first = load("voice-observations.jsonl")
+    second = load("voice-challenge.jsonl")
+    require(len(first) == 20 and len(second) == 10, "Changed request count")
+    for name, subset, start, end in (
+        ("dev", dev, 0, 3),
+        ("test", test, 3, 9),
+        ("extra", extra, 9, 10),
+    ):
+        records = first[2 * start : 2 * end]
+        later = second[start:end]
+        if folder:
+            cases = material(folder, name == "dev", extra=name == "extra")
+            actual = checked(
+                records, lambda send: evaluate(cases, send), ORIGINAL[name]
+            )
+            challenger = checked(
+                later, lambda send: challenge(cases, send), SECOND[name]
+            )
+            for row, v in zip(actual, challenger, strict=True):
+                row["challenge"] = v
+            require(actual == subset, "Response mapping changed")
+        usage = {}
+        for arm, group in (
+            ("raw", [r for r in records if len(r["values"]) == 15]),
+            ("watson", [r for r in records if len(r["values"]) == 60]),
+            ("challenge", later),
+        ):
+            require(len(group) == end - start, "Missing or misclassified batch")
+            usage[arm] = dict(
+                requests=len(group),
+                questions=sum(len(r["values"]) for r in group),
+                tokens=sum(r["tokens"] for r in group),
+                seconds=round(sum(r["seconds"] for r in group), 5),
+            )
+        result["usage"][name] = usage
+    if ratings is not None:
+        require(
+            len(ratings) == 12 and set(ratings) <= set("KCU"),
+            "Supply 12 K/C/U decisions",
+        )
+        ballot = sorted([r for r in test if r["desk"]], key=lambda r: r["desk"])
+        require(
+            "".join(r["desk"] for r in ballot) == "ABCDEFGHIJKL", "Incomplete ballot"
+        )
+        result["reader"] = dict(
+            definite=12 - ratings.count("U"),
+            agreements={
+                m: sum(
+                    c != "U" and flagged(r, m, cal) == (c == "C")
+                    for r, c in zip(ballot, ratings)
+                )
+                for m in METHODS
+            },
+        )
+    return result
+
+
+if __name__ == "__main__":
+    import argparse
+    from pathlib import Path
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sources", type=Path)
+    g = parser.add_mutually_exclusive_group()
+    g.add_argument("--check", action="store_true")
+    g.add_argument("--ratings", help="Count agreement with 12 private K/C/U decisions.")
+    args = parser.parse_args()
+    result = summary(args.sources, args.ratings)
+    if args.check:
+        require(
+            result == json.loads((ROOT / "voice-results.json").read_text()),
+            "Summary mismatch",
+        )
+        print("Verified author calibration, essay split, matched scores and intervals.")
+    else:
+        print(json.dumps(result.get("reader", result), indent=2))

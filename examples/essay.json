@@ -1,0 +1,17 @@
+[
+  {
+    "kind": "prose",
+    "context": "The last bus leaves at 6.10. The factory shift ends at 6.15.",
+    "text": "The transport committee counted that bus as a service to the factory."
+  },
+  {
+    "kind": "prose",
+    "context": "The last bus leaves at 6.10. The factory shift ends at 6.15.",
+    "text": "This highlights the importance of improving transport links for working people."
+  },
+  {
+    "kind": "joke",
+    "context": "The last bus leaves at 6.10. The factory shift ends at 6.15.",
+    "text": "Somewhere, a stopwatch is laughing."
+  }
+]
