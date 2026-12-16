@@ -81,11 +81,22 @@ def second_read(items, judge):
     return [{k: next(values) for k in CHECKS} for _ in items]
 
 
+DIRECT = "Is this ending generic filler or a forced joke? Flag a line that adds only a platitude or tacks on a gag without illuminating the point. Allow unusual metaphors, playful reversals and real insights."
+
+
+def direct_read(items, judge):
+    prompts = [
+        DIRECT + " " + encode({"context": x["context"], "text": x["text"]}).decode()
+        for x in items
+    ]
+    return resolve(prompts, BRIEF, judge)
+
+
 def needs_check(scores):
     return scores["padding"] >= 0.30 and scores["voice"] < 0.50
 
 
-def padding(scores):
+def unguarded(scores):
     return (
         needs_check(scores)
         and scores["anchor"] < 0.35
@@ -93,14 +104,41 @@ def padding(scores):
     )
 
 
-def review_essay(items, judge):
+def padding(scores):
+    return unguarded(scores) and (scores["advance"] < 0.35 or scores["anchor"] < 0.15)
+
+
+def review_essay(items, judge, *, crosscheck=True):
     """Check borderline padding and look for a reason to spare the line."""
     scores = readings(items, judge)
     selected = [i for i, s in enumerate(scores) if needs_check(s)]
     checks = second_read([items[i] for i in selected], judge)
     for i, check in zip(selected, checks, strict=True):
         scores[i].update(check)
-    return _report(items, scores, enhanced=True)
+    report = _report(items, scores, enhanced=True)
+    if crosscheck:
+        add_opinion(report, direct_read(items, judge))
+    return report
+
+
+def add_opinion(report, values):
+    for row, value in zip(report, values, strict=True):
+        row["direct"] = {"score": value, "threshold": 0.25, "flag": value >= 0.25}
+        if value >= 0.25 and not row["triggers"]:
+            row["status"] = "disagree"
+            row["questions"] = {
+                "direct": "What would the reader lose if you removed this sentence?"
+            }
+            row["counterevidence"] = defences(row["scores"], True)
+
+
+def defences(scores, enhanced):
+    keys = ["voice"] if scores["voice"] >= 0.50 else []
+    if scores["advance"] >= (0.35 if enhanced else 0.50):
+        keys.insert(0, "advance")
+    if scores.get("anchor", 0) >= 0.35:
+        keys.append("anchor")
+    return keys
 
 
 def _report(items, results, enhanced=False):
@@ -114,6 +152,8 @@ def _report(items, results, enhanced=False):
                 padding_screen=0.30,
                 voice_below=0.50,
                 anchor_below=0.35,
+                advance_below=0.35,
+                anchor_override_below=0.15,
                 stock=0.80,
                 hollow=0.90,
             )
@@ -121,9 +161,7 @@ def _report(items, results, enhanced=False):
             if padding(scores):
                 triggers.insert(0, "padding")
         uncertain = not triggers and scores["padding"] >= 0.5
-        defence = [k for k in ("advance", "voice") if scores[k] >= 0.5]
-        if scores.get("anchor", 0) >= 0.35:
-            defence.append("anchor")
+        defence = defences(scores, enhanced)
         rows.append(
             dict(
                 item=i,

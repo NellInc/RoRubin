@@ -15,3 +15,11 @@ All 240 published targets match an older capture of the site after markup remova
 The target is to catch every replacement raw catches at 0.25 while challenging no more published sentences than the original profile. Count newly challenged sentences as well as totals. Report false alarms, missed replacements, overlap, input tokens and elapsed submission times. For differences in accuracy, resample 36 whole essays with replacement 10,000 times (seed 2704), dividing each draw by its own number of sentences. Development results are separate. Do not adjust the measured rule on this panel.
 
 The SHA-256 of all possible requests, with all candidates sent for the second read, is `358901ce55b8864c29c989b05c74fdae4f2561fd65cfe55bcc522aaed2be8000`. Only the candidates selected by the first pass get that read.
+
+## Follow-up specified after the 480 cases
+
+The frozen rule above caught 205 of the 240 replacements and challenged 28 published lines. The original profile challenged 26. We explored combinations of the scores on those 480 cases. We added a safeguard: spare the line from a padding warning if its contribution score reaches 0.35, unless the deletion check finds particularly little to preserve (anchor below 0.15). This choice was informed by the results. The separate gag check stays unchanged.
+
+Also record a disagreement whenever the direct fault question at 0.25 flags a passage and the guarded profile does not. These are additional lines for a human editor. Including all direct objections guarantees full coverage of the direct question by construction, including its false alarms. Report both columns separately. Count only the guarded profile's own warnings as detections.
+
+We fixed this revision before submitting [80 further pairs](padding-followup.json) from 14 of the same essays. They use short replacements because the earlier misses often involved terse statements. Twenty-five published targets had appeared within earlier contexts. Report the remaining 55 pairs separately. The test consists of eight groups of 20, with the same alternating order. The digest of the full possible requests is `d2f8c89e12014985422f63c0491a323e40f42d87172e8148c5924d8cd27d2bc3`.

@@ -7,12 +7,24 @@ from pathlib import Path
 from rorubin.batch import resolve
 from rorubin.judge import encode, fingerprint
 from rorubin.ledger import require
-from rorubin.voice import BRIEF, review_essay, second_read, verdict, WATSON, padding
+from rorubin.voice import (
+    BRIEF,
+    review_essay,
+    second_read,
+    verdict,
+    WATSON,
+    padding,
+    unguarded,
+    add_opinion,
+    DIRECT,
+)
 from .focus import ROOT, replay
 from .voice import CHALLENGE, groups, load, material, reconstruct
 
 
-def panel():
+def panel(follow=False):
+    if follow:
+        return followup()
     source = ROOT / "padding-panel.json"
     require(
         sha256(source.read_bytes()).hexdigest()
@@ -34,23 +46,41 @@ def panel():
     return data
 
 
-def batches():
-    blocks = [[] for _ in range(16)]
-    for i, ref in enumerate(panel()):
+def followup():
+    source = ROOT / "padding-followup.json"
+    require(
+        sha256(source.read_bytes()).hexdigest()
+        == "4d005e7f2cb8d7cf541688bbd7c67bfe3bdb43cd2ef2614c1f4b759f26385adc",
+        "Changed follow-up",
+    )
+    data = json.loads(source.read_text())
+    both = panel() + data
+    require(
+        len(data) == 80
+        and len({r["line_sha"] for r in both}) == 320
+        and len({r["replacement"] for r in both}) == 320,
+        "Repeated passage",
+    )
+    return data
+
+
+def batches(follow=False):
+    size = 4 if follow else 8
+    blocks = [[] for _ in range(2 * size)]
+    for i, ref in enumerate(panel(follow)):
         shift = int(ref["line_sha"][:6], 16) % 2
         for altered in (False, True):
-            blocks[i % 8 + 8 * (altered ^ shift)].append((i, altered))
+            blocks[i % size + size * (altered ^ shift)].append((i, altered))
     for block in blocks:
         yield sorted(block, key=fingerprint)
 
 
-def evaluate(folder, send, smoke=False):
-    data = panel()
+def evaluate(folder, send, follow=False):
+    require(CHALLENGE == DIRECT, "Raw control changed")
+    data = panel(follow)
     cases = [reconstruct(folder, r) for r in data]
     out = []
-    for n, block in enumerate(batches()):
-        if smoke:
-            block = block[:6]
+    for n, block in enumerate(batches(follow)):
         items = [
             dict(
                 kind="prose",
@@ -73,7 +103,10 @@ def evaluate(folder, send, smoke=False):
                 )
             else:
                 passes = iter(("classic", "second"))
-                reports = review_essay(items, lambda b: send(next(passes), b))
+                reports = review_essay(
+                    items, lambda b: send(next(passes), b), crosscheck=False
+                )
+        add_opinion(reports, direct)
         for (i, altered), raw, row in zip(block, direct, reports, strict=True):
             out.append(
                 dict(
@@ -84,8 +117,6 @@ def evaluate(folder, send, smoke=False):
                     status=row["status"],
                 )
             )
-        if smoke:
-            break
     return out
 
 
@@ -106,7 +137,12 @@ def decisions(row):
         raw=row["raw"] >= 0.25,
         raw_half=row["raw"] >= 0.5,
         classic=bool(verdict(s, WATSON)),
+        frozen=unguarded(s) or s["gag"] >= WATSON["gag"],
         watson=padding(s) or s["gag"] >= WATSON["gag"],
     )
     require(flags["watson"] == (row["status"] == "review"), "Verdict changed")
+    require(
+        (flags["raw"] and not flags["watson"]) == (row["status"] == "disagree"),
+        "Lost disagreement",
+    )
     return flags
