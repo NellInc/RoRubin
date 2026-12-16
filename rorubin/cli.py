@@ -62,7 +62,7 @@ def _main():
         c.add_argument(
             "source",
             type=Path,
-            help="UTF-8 draft, or a JSON list for --lines"
+            help="UTF-8 draft, or a JSON list for --lines or --grounded"
             if name == "bollocks"
             else "UTF-8 text file"
             if name in ("lint", "critique")
@@ -106,6 +106,11 @@ def _main():
                 help="Check punchlines and inferences while looking for a valid pun or irony.",
             )
             mode.add_argument(
+                "--grounded",
+                action="store_true",
+                help="Check evidence for a claim or wordplay in a riddle using one question per item. Same JSON as --lines.",
+            )
+            mode.add_argument(
                 "--lines",
                 action="store_true",
                 help="Read JSON items with purpose, setup and line. See examples/lines.json.",
@@ -131,8 +136,10 @@ def _main():
     a = p.parse_args()
     if a.cmd == "lab":
         return lab_cli.dispatch(a)
-    if a.cmd == "bollocks" and a.lines and a.defences:
-        p.error("--defences takes numbered paragraphs; omit it for --lines.")
+    if a.cmd == "bollocks" and (a.lines or a.grounded) and a.defences:
+        p.error(
+            "--defences takes numbered paragraphs; omit it for --lines or --grounded."
+        )
     judge = None
     limits = {
         k: v
@@ -204,10 +211,10 @@ def _main():
         out = accessible(data)
     elif a.cmd == "critique":
         out = critique(data, judge, deep=a.deep)
-    elif a.cmd == "bollocks" and a.lines:
+    elif a.cmd == "bollocks" and (a.lines or a.grounded):
         from .connection import audit_lines
 
-        out = audit_lines(json.loads(data), judge)
+        out = audit_lines(json.loads(data), judge, grounded=a.grounded)
     elif a.cmd == "bollocks":
         from .bollocks import review as meaning
 

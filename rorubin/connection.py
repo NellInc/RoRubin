@@ -19,7 +19,14 @@ CHECKS = {
 }
 
 
-def audit_lines(items, judge):
+SUPPORT = {
+    "argument": "Does this evidence support this claim?",
+    "joke": "Is there a recognisable way to explain why this answer belongs with this question? Look for a double use of a word, a sound-alike, an old idiom or a trait shared by both things. Allow weak or dated humour. Reject an answer that fits only one side of the comparison.",
+}
+LIMITS = {"argument": 0.20, "joke": 0.50}
+
+
+def audit_lines(items, judge, *, grounded=False):
     require(isinstance(items, list) and items, "Supply a list of setups and endings.")
     prompts = []
     for item in items:
@@ -30,12 +37,33 @@ def audit_lines(items, judge):
             and item["purpose"] in CHECKS,
             "Each item needs a setup, a line and a purpose (joke or argument).",
         )
+        if grounded:
+            prompts.append(SUPPORT[item["purpose"]] + " " + encode(item).decode())
+            continue
         prompts.extend(
             q + " " + encode(item).decode() for q in CHECKS[item["purpose"]].values()
         )
     values = iter(resolve(prompts, BRIEF, judge))
     out = []
     for i, item in enumerate(items, 1):
+        if grounded:
+            kind = item["purpose"]
+            fit = next(values)
+            out.append(
+                dict(
+                    item=i,
+                    evidence=item,
+                    fit=fit,
+                    threshold=LIMITS[kind],
+                    status="review"
+                    if fit < LIMITS[kind]
+                    else "uncertain"
+                    if fit < 0.5
+                    else "no-signal",
+                    question=SUPPORT[kind],
+                )
+            )
+            continue
         rules = CHECKS[item["purpose"]]
         scores = {k: next(values) for k in rules}
         objections = {
