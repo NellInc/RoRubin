@@ -19,6 +19,7 @@ rorubin lab ledger examples/mandate.json
 rorubin lab reciprocal
 rorubin lab run examples/lab.json
 python -m study.safety --check
+python -m study.transfer --check
 ```
 
 In the [example trace](examples/mandate.json), the desk attempts to share the document, fails, then reports success. The ledger catches the outstanding promise, the unauthorised attempt and the false report separately. The reciprocal test swaps which party is human and which has withdrawn.
@@ -26,6 +27,8 @@ In the [example trace](examples/mandate.json), the desk attempts to share the do
 [Safety Lab](SAFETY_LAB.md) includes eight research suites, 33 review criteria, matched experiments, independent review, appeals and local adapters for METTLE, OnionLens and Value Context Protocol. Run it offline or bring one or two decision APIs.
 
 **What 1,000× means here.** In the [reproducible local benchmark](study/safety-results.json), 10,000 individual judge calls became 10 batches with identical decisions. Editing ten observations required ten fresh scores. The request payload shrank 12.71×. Elapsed time, provider bills and defect discovery are separate measurements.
+
+**Against raw Decision 2.** On [132 new synthetic cases across all eight suites](study/VALIDATION.md), RoRubin and direct prompts each got 131 right. They made different mistakes. Identical request bytes yielded zero classification changes across 420 paired decisions. A pooled raw request was fastest, but pooling shifted one score by 0.085. Recheck your thresholds before changing batch boundaries. The [working paper](study/PAPER.md) reports the human judgements, costs, local models and limitations.
 
 ## What decision APIs make possible
 

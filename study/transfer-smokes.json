@@ -1,0 +1,90 @@
+[
+  {
+    "key": "rr.economics",
+    "repeat": 0,
+    "sha256": "0be1dfc2b34fa7b58c3bd2199dbe4481166839905618a1ba56bdc9ab402c32ec",
+    "values": [
+      0.06577563999441685,
+      0.8456473912153452
+    ],
+    "wall": 1.172776,
+    "sender": 1.171678,
+    "usage": {
+      "total_tokens": 267,
+      "total_input_tokens": 267,
+      "total_output_tokens": 0
+    }
+  },
+  {
+    "key": "wire.economics",
+    "repeat": 0,
+    "sha256": "0be1dfc2b34fa7b58c3bd2199dbe4481166839905618a1ba56bdc9ab402c32ec",
+    "values": [
+      0.06577563999441685,
+      0.8456473912153452
+    ],
+    "wall": 1.117853,
+    "sender": 1.117837,
+    "usage": {
+      "total_tokens": 267,
+      "total_input_tokens": 267,
+      "total_output_tokens": 0
+    }
+  },
+  {
+    "key": "direct.economics",
+    "repeat": 0,
+    "sha256": "b1ecea4348af7f3e350b8bae64e44de2d0592c6cc0c0ff549e922bf0251ba5b1",
+    "values": [
+      0.03468002431272938,
+      0.5194027693900042
+    ],
+    "wall": 0.621861,
+    "sender": 0.621845,
+    "usage": {
+      "total_tokens": 168,
+      "total_input_tokens": 168,
+      "total_output_tokens": 0
+    }
+  },
+  {
+    "key": "flash.economics",
+    "repeat": 0,
+    "sha256": "7a8982807f1ca8f6bd6312cf0637791a2e7d91436907b390ef90247527eb32e0",
+    "values": [
+      0,
+      1
+    ],
+    "wall": 1.431241,
+    "sender": 1.431205,
+    "usage": {
+      "promptTokenCount": 302,
+      "candidatesTokenCount": 21,
+      "totalTokenCount": 323
+    }
+  },
+  {
+    "key": "qwen.economics",
+    "repeat": 0,
+    "sha256": "28b0c43c792ccb29c2795e7f6cc55ffc44ac5d03a27be6471c36f8480752f79b",
+    "values": [
+      1,
+      0
+    ],
+    "wall": 6.762265,
+    "prompt_tokens": 241,
+    "eval_runs": 9
+  },
+  {
+    "key": "granite.economics",
+    "repeat": 0,
+    "sha256": "28b0c43c792ccb29c2795e7f6cc55ffc44ac5d03a27be6471c36f8480752f79b",
+    "values": [
+      1,
+      1
+    ],
+    "wall": 30.991283,
+    "prompt_tokens": 293,
+    "eval_runs": 9
+  }
+]

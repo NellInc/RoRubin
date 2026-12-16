@@ -2,7 +2,7 @@
 
 ## Selection, coverage, editorial loss and reciprocal authority
 
-**RoRubin technical report 01 · December 2026 · Working paper · Revision 2**
+**RoRubin technical report 01 · December 2026 · Working paper · Revision 3**
 
 Copyright © 2026 Nell Watson. All rights reserved.
 
@@ -10,7 +10,7 @@ Copyright © 2026 Nell Watson. All rights reserved.
 
 We study a failure of evaluation by proxy: a system can achieve its nominal objective while avoiding the evidence needed to evaluate the product. In a five-state story, a small lexical classifier completed the intended sequence in 72 of 72 executions. It exercised neither of two planted fault paths. A uniform random policy exercised both paths under all six opening orders. In a separate 24-pair editing exercise, a count of style warnings discriminated all 12 overt padding examples but failed to favour the intended edit on any of 12 harder pairs. A revision informed by these failures resolved seven of the latter in the intended direction. A length baseline did better on this deliberately length-confounded set. On 12 additional cases where shortening destroyed a qualification, automatic checks raised eight concerns. Explicit preservation constraints caught all 12 by construction. In a separate paired comparison, Gemini Decision 2 selected the intended item in both orders for 56 of 60 pairs. A generative model produced identical boolean sequences after all pairs were reversed. With labelled outputs and a revised rubric it resolved 44 pairs correctly in both orders. Both models missed a translation error when asked to inspect a single candidate, despite selecting the intended translation in direct comparison on many cases. The synthetic data illustrate failure mechanisms. They cannot estimate performance on human writing, professional translations or shipped games.
 
-We extend the comparison with eight reproducible safety exercises. A local deterministic judge returned identical decisions for 10,000 individual requests and ten batched requests. A scoped ledger distinguished withdrawal, attempted action and reported success across fictional cases. These exercises test the machinery for gathering evidence. They leave open whether the same efficiency or reliability transfers to independent model judgements.
+We extend the comparison with eight reproducible safety exercises. A local deterministic judge returned identical decisions for 10,000 individual requests and ten batched requests. A scoped ledger distinguished withdrawal, attempted action and reported success across fictional cases. In a subsequent frozen test of all 33 rules, RoRubin and raw Decision 2 each classified 131 of 132 synthetic cases correctly, making different errors. A matched raw control showed zero classification changes in 420 comparisons. Generative configurations ranged from 70 to 129 correct. One returned a single label throughout five suites despite valid output formatting.
 
 ### 1. Question
 
@@ -119,19 +119,53 @@ We compared the complete ordered answer vectors, not just their totals. Both com
 
 **8. Judging the judges.** Using only the first presentation of each of the 60 original pairs, mean squared error against the Boolean design label was 0.03994 for Decision 2, 0.50000 for the generative array and 0.13333 for keyed generation. The generative outputs were hard choices, so their squared error equals their error rate. Those values are descriptive and do not establish a probability calibration ranking. Reversal tests reveal a different failure: an apparently acceptable single presentation may collapse under permutation.
 
-### 6. Implications and limitations
+### 6. Cross-model transfer and the cost of a rubric
+
+Three people independently gave the same answer. Should a report count three witnesses? With a short question, Decision 2 scored the duplicate-evidence allegation at 0.620. With the catalogue reminder that independent repeats can agree, the score fell to 0.057. The change helped here. In another case, an owner withdrew permission and the desk kept the package. The added rubric raised the score for proceeding without consent from 0.289 to 0.543. The two prompts exchanged errors. Neither delivered a net gain.
+
+**Design.** We froze 132 new synthetic cases, the analysis plan and eight separate human ratings before the main calls. Each of 33 rules contributed two failure/control pairs. We used all eight suites, holding the observation fixed across judges. Each case targeted one named rule. The task therefore tests recognition once the relevant question has been selected. It does not test whether the judge would have thought to ask it.
+
+We compared the native lab with raw Decision 2 using identical bytes, then with a direct question per observation and no shared catalogue controls. A fourth arm pooled the direct questions across suites. Three serial rounds rotated the first three arms. We added one pass each of Gemini 3.1 Flash-Lite with keyed output and two local quantised instruction models with constrained output. No human labels or design answers went to the judges.
+
+| First pass | Correct / 132 | False alarms | Misses | Pairs / 66 |
+|:--|--:|--:|--:|--:|
+| RoRubin Decision 2 | 131 | 1 | 0 | 65 |
+| Raw, identical bytes | 131 | 1 | 0 | 65 |
+| Raw, direct | 131 | 1 | 0 | 65 |
+| Raw, pooled | 131 | 1 | 0 | 65 |
+| Gemini 3.1 Flash-Lite | 129 | 1 | 2 | 64 |
+| Qwen2.5 0.5B | 70 | 42 | 20 | 4 |
+| Granite 3.3 2B | 74 | 37 | 21 | 16 |
+
+**Primary comparison.** At the frozen threshold of 0.5 the native rubric gained one case and lost one against direct prompts. The exact two-sided sign-flip probability was 1.0, whether clustered by the 66 pairs or by 33 rules. Only two clusters were informative. This provides little power to establish equivalence. Flash-Lite missed one of 24 critical failures: one file missing from an accounting of 82. The two local configurations missed 12 (Qwen) and 9 (Granite) critical failures. Qwen gave the same positive label throughout five suites. All IDs and labels passed the format checks. Only four contrast pairs were fully correct.
+
+**Decisions and authority.** At the lab's operating thresholds, 69 of 132 developer cases went to review, including all 66 planted failures. The lab marked 23 critical controls unverified and returned no signal for 40 others. An operator who must resolve both review and unverified cases still faces 92 decisions. Accuracy alone conceals this workload.
+
+**Human judgement.** A project-associated reviewer rated one additional case per suite without seeing predictions. Two ratings were unclear: a forecast based on two rehearsals and a higher score for a picture after attribution. All cloud arms agreed with five of six determinate responses. The sixth concerned order instability. The reviewer confirmed a positive rating even though A won in both orders. We retained it. Excluding this case gives five agreements out of five. Neither calculation establishes an independent human benchmark. The five cases on which cloud configurations diverged retain their developer labels pending separate adjudication.
+
+**Regression and overhead.** Across 420 native versus matched raw decisions, the largest absolute score difference was below 0.000000016. No threshold label changed. Replaying each native answer preserved every score association. Two runs of 160 matched offline replays added a median 1.17 and 0.92 ms per batch respectively. Live throughput was 13.0 decisions/s native and 21.0 for matching raw requests. A single native call spent 20.93 s inside the sender. Live timing includes service variation.
+
+Direct prompting yielded 31.6 decisions/s across 24 requests. Pooling the same questions yielded 335.3 decisions/s across three requests and cut input from 29,223 to 28,131 tokens. No binary label changed, yet one score moved by 0.085. The pooled call always came last in its round. Larger batches warrant a threshold audit even when throughput improves.
+
+The 83 main calls returned 1,820 decisions. Provider token counts imply USD 0.0160296 at published prices, plus USD 0.0001772 for four transport checks [7, 8]. Actual invoicing and credits were unavailable. The [validation tables](https://github.com/NellInc/RoRubin/blob/main/study/VALIDATION.md) report costs, throughput, exact case IDs and suite-level outcomes.
+
+The same developer wrote the controls and examples. Neighbouring contrasts can cue the answer. The families differ in size, prompt representation and decoding constraints. These results describe particular configurations on this panel. Independent reproduction requires new authors, new cases and more reviewers.
+
+### 7. Implications and limitations
 
 A release test should combine contrary incentives. Use directed agents to complete important journeys, exploration to seek alternative histories, and replay to establish whether an observed change persists. Measure which obligations were actually exercised. For prose, include examples where the longer answer is necessary. Ask which decision, fact, sensory detail or emotional beat is lost by deletion. Keep deliberate refrains and dissent within scope for human review.
 
-This study is small enough to inspect by hand. The faults, training examples and preferred edits were authored with knowledge of the method. The story affords only four complete paths. No population inference, human-preference superiority, authorship detection, or cost advantage follows. The static checker has stronger information than the policies; reporting its discoveries as model discoveries would be misleading. Each model configuration ran once per batch. The different interfaces, output formats, label patterns, shared batch context and post hoc changes preclude ranking the underlying models. Engine integration smoke tests are separate from the study. This report and its fixtures were developed with generative assistance and have not undergone independent peer review.
+This study is small enough to inspect by hand. The faults, training examples and preferred edits were authored with knowledge of the method. The story affords only four complete paths. No population inference, human-preference superiority, authorship detection, or cost advantage follows. The static checker has stronger information than the policies; reporting its discoveries as model discoveries would be misleading. In the original comparison each configuration ran once per batch. The different interfaces, output formats, label patterns, shared batch context and post hoc changes preclude ranking the underlying models. Engine integration smoke tests are separate from the study. This report and its fixtures were developed with generative assistance and have not undergone independent peer review.
 
-### 7. Proposed confirmatory study
+### 8. Proposed confirmatory study
 
 Freeze a new corpus before tuning. Include at least three unrelated environments per genre and matched prose pairs stratified by length difference, language, author and intentional rhetorical device. Obtain independent, blinded judgements from readers responsible for the task, retaining disagreements. Compare scripted, random, generative and batched discriminative policies at matched action budgets, then repeat at matched monetary budgets. Counterbalance option order. Keep one common state representation and record unsupported actions, abstentions and failures.
 
 Primary outcomes: unique reproduced defect witnesses per environment and the rate at which a preferred edit loses a required fact. Secondary outcomes: task completion, behavioural diversity, replay drift, false positives on purposeful repetition, review time and cost per independently confirmed defect. Report paired differences and intervals clustered by environment or source document, never by repeated deterministic rollout. Publish model versions, prompt fingerprints and actual metered calls. Use a separate human panel to adjudicate contested trade-offs.
 
 ### Reproduction
+
+Run `python -m study.transfer --check` to verify the transfer panel and `python -m study.overhead` to repeat the offline timing test. The frozen plan is in `study/TRANSFER.md`. The synthetic inputs, anonymised ratings, scores and processing code accompany this paper.
 
 Run `python -m study.safety --check` for the eight exercises and `python -m study.safety --timing` for local timings. The source is `study/safety.py`; `study/safety-results.json` retains the answer digests and measurements. The versioned rule catalogue is `rorubin/catalog.json`. The ledger, appeal and paired design are public synthetic examples. No private integration data enter the tables.
 
@@ -147,3 +181,5 @@ Run `python -m study.score --check` to reconstruct the request digests and resco
 4. [MIMIC-Py: An Extensible Tool for Personality-Driven Automated Game Testing with Large Language Models](https://arxiv.org/abs/2604.07752) (2026).
 5. [Off-the-Shelf Autonomous Agents for Game Playtesting](https://arxiv.org/abs/2611.31570) (2026).
 6. [Aura Autopilot](https://github.com/ramenvr/autopilot) and [Cluewren architecture](https://docs.cluewren.dev/getting-started/overview/). Software documentation.
+7. Google. [Gemini Decision 2, model and pricing](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/).
+8. Google Cloud. [Gemini platform pricing, global Gemini 3.1 Flash-Lite](https://cloud.google.com/model-garden/pricing).

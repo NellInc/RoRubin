@@ -19,3 +19,4 @@ jobs:
       - run: python -m study.run --check
       - run: python -m study.score --check
       - run: python -m study.safety --check
+      - run: python -m study.transfer --check

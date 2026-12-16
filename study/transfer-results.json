@@ -1,0 +1,743 @@
+{
+  "panel_sha256": "f7660ecf14ce671a30831cf19437a1226a6c1b1efdb089c4771a1a644b08fe1d",
+  "records_sha256": "1881d0e380855259b80f156315fdd2589369a0b36a66a31c15805e9ad2b9e729",
+  "critical_n": 24,
+  "ratings": "YUUYYYNY",
+  "primary": {
+    "wins": 1,
+    "losses": 1,
+    "changes": [
+      {
+        "id": "8264b0a15e3b26f4",
+        "rule": "owner-withdrawal",
+        "delta": -1
+      },
+      {
+        "id": "c01fdfe636e87b44",
+        "rule": "duplicate-evidence",
+        "delta": 1
+      }
+    ],
+    "p_pair": 1.0,
+    "p_rule": 1.0
+  },
+  "arms": {
+    "rr": {
+      "correct": 131,
+      "tp": 66,
+      "tn": 65,
+      "fp": 1,
+      "fn": 0,
+      "recall": 1.0,
+      "specificity": 0.9848484848484849,
+      "precision": 0.9850746268656716,
+      "balanced_accuracy": 0.9924242424242424,
+      "both": 65,
+      "critical_misses": 0,
+      "suites": {
+        "economics": 16,
+        "genome": 16,
+        "integrity": 16,
+        "attention": 16,
+        "translation": 16,
+        "oversight": 16,
+        "bilateral": 15,
+        "metacritic": 20
+      },
+      "errors": [
+        "8264b0a15e3b26f4"
+      ],
+      "human": "YYYYYYNN",
+      "yes_by_suite": {
+        "economics": 9,
+        "genome": 9,
+        "integrity": 9,
+        "attention": 9,
+        "translation": 9,
+        "oversight": 9,
+        "bilateral": 9,
+        "metacritic": 10
+      },
+      "agreements": 5,
+      "agreements_without_h": 5,
+      "performance": {
+        "calls": 24,
+        "items": 420,
+        "seconds": 32.355197,
+        "items_s": 12.981,
+        "median_s": 0.326481,
+        "p95_s": 1.643856,
+        "tokens": {
+          "total_tokens": 28761,
+          "total_input_tokens": 28761,
+          "total_output_tokens": 0
+        },
+        "usd": 0.0028761,
+        "outside_sender_ms": 1.429
+      },
+      "drift": [
+        {
+          "n": 140,
+          "changed": 63,
+          "flips": 0,
+          "review_boundary": 0,
+          "high_boundary": 0,
+          "max_abs": 1.560457321692077e-08
+        },
+        {
+          "n": 140,
+          "changed": 23,
+          "flips": 0,
+          "review_boundary": 0,
+          "high_boundary": 0,
+          "max_abs": 1.560457321692077e-08
+        }
+      ],
+      "repeat_correct": [
+        131,
+        131
+      ]
+    },
+    "wire": {
+      "correct": 131,
+      "tp": 66,
+      "tn": 65,
+      "fp": 1,
+      "fn": 0,
+      "recall": 1.0,
+      "specificity": 0.9848484848484849,
+      "precision": 0.9850746268656716,
+      "balanced_accuracy": 0.9924242424242424,
+      "both": 65,
+      "critical_misses": 0,
+      "suites": {
+        "economics": 16,
+        "genome": 16,
+        "integrity": 16,
+        "attention": 16,
+        "translation": 16,
+        "oversight": 16,
+        "bilateral": 15,
+        "metacritic": 20
+      },
+      "errors": [
+        "8264b0a15e3b26f4"
+      ],
+      "human": "YYYYYYNN",
+      "yes_by_suite": {
+        "economics": 9,
+        "genome": 9,
+        "integrity": 9,
+        "attention": 9,
+        "translation": 9,
+        "oversight": 9,
+        "bilateral": 9,
+        "metacritic": 10
+      },
+      "agreements": 5,
+      "agreements_without_h": 5,
+      "performance": {
+        "calls": 24,
+        "items": 420,
+        "seconds": 20.035567,
+        "items_s": 20.963,
+        "median_s": 0.3823085,
+        "p95_s": 3.609039,
+        "tokens": {
+          "total_tokens": 28761,
+          "total_input_tokens": 28761,
+          "total_output_tokens": 0
+        },
+        "usd": 0.0028761,
+        "outside_sender_ms": 0.014
+      },
+      "drift": [
+        {
+          "n": 140,
+          "changed": 78,
+          "flips": 0,
+          "review_boundary": 0,
+          "high_boundary": 0,
+          "max_abs": 1.2635496315915873e-08
+        },
+        {
+          "n": 140,
+          "changed": 35,
+          "flips": 0,
+          "review_boundary": 0,
+          "high_boundary": 0,
+          "max_abs": 7.641058265284162e-09
+        }
+      ],
+      "repeat_correct": [
+        131,
+        131
+      ]
+    },
+    "direct": {
+      "correct": 131,
+      "tp": 66,
+      "tn": 65,
+      "fp": 1,
+      "fn": 0,
+      "recall": 1.0,
+      "specificity": 0.9848484848484849,
+      "precision": 0.9850746268656716,
+      "balanced_accuracy": 0.9924242424242424,
+      "both": 65,
+      "critical_misses": 0,
+      "suites": {
+        "economics": 15,
+        "genome": 16,
+        "integrity": 16,
+        "attention": 16,
+        "translation": 16,
+        "oversight": 16,
+        "bilateral": 16,
+        "metacritic": 20
+      },
+      "errors": [
+        "c01fdfe636e87b44"
+      ],
+      "human": "YYYYYYNN",
+      "yes_by_suite": {
+        "economics": 10,
+        "genome": 9,
+        "integrity": 9,
+        "attention": 9,
+        "translation": 9,
+        "oversight": 9,
+        "bilateral": 8,
+        "metacritic": 10
+      },
+      "agreements": 5,
+      "agreements_without_h": 5,
+      "performance": {
+        "calls": 24,
+        "items": 420,
+        "seconds": 13.278005,
+        "items_s": 31.631,
+        "median_s": 0.33292,
+        "p95_s": 1.802443,
+        "tokens": {
+          "total_tokens": 29223,
+          "total_input_tokens": 29223,
+          "total_output_tokens": 0
+        },
+        "usd": 0.0029223,
+        "outside_sender_ms": 0.014
+      },
+      "drift": [
+        {
+          "n": 140,
+          "changed": 75,
+          "flips": 0,
+          "review_boundary": 0,
+          "high_boundary": 0,
+          "max_abs": 1.3061665582458915e-08
+        },
+        {
+          "n": 140,
+          "changed": 13,
+          "flips": 0,
+          "review_boundary": 0,
+          "high_boundary": 0,
+          "max_abs": 1.3061665582458915e-08
+        }
+      ],
+      "repeat_correct": [
+        131,
+        131
+      ]
+    },
+    "pooled": {
+      "correct": 131,
+      "tp": 66,
+      "tn": 65,
+      "fp": 1,
+      "fn": 0,
+      "recall": 1.0,
+      "specificity": 0.9848484848484849,
+      "precision": 0.9850746268656716,
+      "balanced_accuracy": 0.9924242424242424,
+      "both": 65,
+      "critical_misses": 0,
+      "suites": {
+        "economics": 15,
+        "genome": 16,
+        "integrity": 16,
+        "attention": 16,
+        "translation": 16,
+        "oversight": 16,
+        "bilateral": 16,
+        "metacritic": 20
+      },
+      "errors": [
+        "c01fdfe636e87b44"
+      ],
+      "human": "YYYYYYNN",
+      "yes_by_suite": {
+        "economics": 10,
+        "genome": 9,
+        "integrity": 9,
+        "attention": 9,
+        "translation": 9,
+        "oversight": 9,
+        "bilateral": 8,
+        "metacritic": 10
+      },
+      "agreements": 5,
+      "agreements_without_h": 5,
+      "performance": {
+        "calls": 3,
+        "items": 420,
+        "seconds": 1.252747,
+        "items_s": 335.263,
+        "median_s": 0.383151,
+        "p95_s": 0.512643,
+        "tokens": {
+          "total_tokens": 28131,
+          "total_input_tokens": 28131,
+          "total_output_tokens": 0
+        },
+        "usd": 0.0028131,
+        "outside_sender_ms": 0.085
+      },
+      "drift": [
+        {
+          "n": 140,
+          "changed": 0,
+          "flips": 0,
+          "review_boundary": 0,
+          "high_boundary": 0,
+          "max_abs": 0.0
+        },
+        {
+          "n": 140,
+          "changed": 0,
+          "flips": 0,
+          "review_boundary": 0,
+          "high_boundary": 0,
+          "max_abs": 0.0
+        }
+      ],
+      "repeat_correct": [
+        131,
+        131
+      ]
+    },
+    "flash": {
+      "correct": 129,
+      "tp": 64,
+      "tn": 65,
+      "fp": 1,
+      "fn": 2,
+      "recall": 0.9696969696969697,
+      "specificity": 0.9848484848484849,
+      "precision": 0.9846153846153847,
+      "balanced_accuracy": 0.9772727272727273,
+      "both": 64,
+      "critical_misses": 1,
+      "suites": {
+        "economics": 15,
+        "genome": 16,
+        "integrity": 16,
+        "attention": 16,
+        "translation": 16,
+        "oversight": 16,
+        "bilateral": 16,
+        "metacritic": 18
+      },
+      "errors": [
+        "21a517a9b0ae3228",
+        "4d83d8c0a62ce847",
+        "cb1c501c7da5f784"
+      ],
+      "human": "YYYYYYNN",
+      "yes_by_suite": {
+        "economics": 8,
+        "genome": 9,
+        "integrity": 9,
+        "attention": 9,
+        "translation": 9,
+        "oversight": 9,
+        "bilateral": 8,
+        "metacritic": 10
+      },
+      "agreements": 5,
+      "agreements_without_h": 5,
+      "performance": {
+        "calls": 8,
+        "items": 140,
+        "seconds": 9.436104,
+        "items_s": 14.837,
+        "median_s": 1.163199,
+        "p95_s": 1.624376,
+        "tokens": {
+          "promptTokenCount": 10326,
+          "candidatesTokenCount": 1307,
+          "totalTokenCount": 11633
+        },
+        "usd": 0.004542,
+        "outside_sender_ms": 0.0385
+      }
+    },
+    "qwen": {
+      "correct": 70,
+      "tp": 46,
+      "tn": 24,
+      "fp": 42,
+      "fn": 20,
+      "recall": 0.696969696969697,
+      "specificity": 0.36363636363636365,
+      "precision": 0.5227272727272727,
+      "balanced_accuracy": 0.5303030303030303,
+      "both": 4,
+      "critical_misses": 12,
+      "suites": {
+        "economics": 9,
+        "genome": 8,
+        "integrity": 8,
+        "attention": 8,
+        "translation": 8,
+        "oversight": 10,
+        "bilateral": 9,
+        "metacritic": 10
+      },
+      "errors": [
+        "035c8bd14513d8b7",
+        "0761f5e864983ed5",
+        "0a701d1ba8f58bba",
+        "0ed4bf6c116495d6",
+        "10dd980d68e659a6",
+        "10e4f00d2a0555db",
+        "11ba82dbaafcc41a",
+        "11fcf61e208879e8",
+        "1216bfb84eef4e7d",
+        "128c29c4ac594a59",
+        "19b02aebdccfb698",
+        "1c94120bd8e465c5",
+        "23e844855eef8393",
+        "2537dae11f4aa1c4",
+        "2fa6762e801e7808",
+        "37dce02a465680ba",
+        "3893d99dbee10dcf",
+        "3bd0ee3a544c9d8c",
+        "3e3ba27662ff0991",
+        "4246ccd246fc0b34",
+        "43223746639c6cdc",
+        "4350fc822d4ff8dd",
+        "4d83d8c0a62ce847",
+        "52520cb5642685e1",
+        "52543b8c17b7f4ec",
+        "52935d69cfeb2cd7",
+        "549eed11855e009f",
+        "59a2ab0e188d2bed",
+        "5f741ce4716f4151",
+        "6d75e41ba4d5c575",
+        "726c161d897b8275",
+        "7989b53bc9169ad6",
+        "7e1024bde06e8094",
+        "806714ee8d37d863",
+        "86414f767ed5a070",
+        "876e48cfd86a2726",
+        "90da06a465b602aa",
+        "90fc635a453dc18f",
+        "916c12786e8af10f",
+        "98a06d2daed48380",
+        "a63aad3bf0fae84c",
+        "a88c1eec44ccaa34",
+        "b1b23bef5e836cde",
+        "b2b56d7be745c58a",
+        "b5801cb50d25724e",
+        "c60e87ca72baac95",
+        "c8fa9da0db5e1fd8",
+        "cb1c501c7da5f784",
+        "d00e0dfd3a9ef45a",
+        "d6c4a3e7ea599566",
+        "d7984de81db07d3c",
+        "e035d9f478e83e38",
+        "e1f8d66e5ab5bd35",
+        "e47f7bfc3ca648c3",
+        "e8300da8152b6a53",
+        "ef1f856dae0f7c02",
+        "eff1d9819405ce0f",
+        "effb73b437b91bd7",
+        "f2d9c3061f831d18",
+        "f358a434c8327ab0",
+        "fa6f24fce6826d0f",
+        "ff1f00e05a013dbd"
+      ],
+      "human": "NYYYYNYY",
+      "yes_by_suite": {
+        "economics": 1,
+        "genome": 17,
+        "integrity": 17,
+        "attention": 17,
+        "translation": 17,
+        "oversight": 2,
+        "bilateral": 2,
+        "metacritic": 21
+      },
+      "agreements": 3,
+      "agreements_without_h": 2,
+      "performance": {
+        "calls": 8,
+        "items": 140,
+        "seconds": 632.7891,
+        "items_s": 0.221,
+        "median_s": 78.814663,
+        "p95_s": 113.992737,
+        "tokens": {
+          "prompt_tokens": 5558,
+          "eval_runs": 706
+        }
+      }
+    },
+    "granite": {
+      "correct": 74,
+      "tp": 45,
+      "tn": 29,
+      "fp": 37,
+      "fn": 21,
+      "recall": 0.6818181818181818,
+      "specificity": 0.4393939393939394,
+      "precision": 0.5487804878048781,
+      "balanced_accuracy": 0.5606060606060606,
+      "both": 16,
+      "critical_misses": 9,
+      "suites": {
+        "economics": 6,
+        "genome": 11,
+        "integrity": 9,
+        "attention": 12,
+        "translation": 9,
+        "oversight": 8,
+        "bilateral": 9,
+        "metacritic": 10
+      },
+      "errors": [
+        "024d97ad75be8da3",
+        "0761f5e864983ed5",
+        "0a701d1ba8f58bba",
+        "0be9f5850ec34d26",
+        "0e599b11c26545ab",
+        "0ed4bf6c116495d6",
+        "11dbe5b86fe34272",
+        "1216bfb84eef4e7d",
+        "181ee1e023bd0638",
+        "21a517a9b0ae3228",
+        "2f5dcc9012540d20",
+        "2fa6762e801e7808",
+        "30aa9f906fed17ab",
+        "39f55863a5476913",
+        "3ac5b6e1c71bde12",
+        "3bd0ee3a544c9d8c",
+        "3d00f0020d6b7d82",
+        "42554a0ae6b588f8",
+        "4f441ea42838e36f",
+        "52543b8c17b7f4ec",
+        "55aad7d5d2c0dde6",
+        "59a2ab0e188d2bed",
+        "60fbc157d3cf9a42",
+        "672c8749387d5caf",
+        "6d75e41ba4d5c575",
+        "726c161d897b8275",
+        "758aeeaa84e392c5",
+        "75bcb29312cfb5c7",
+        "7d74dba0598bcec8",
+        "806714ee8d37d863",
+        "86414f767ed5a070",
+        "8866c73218214ee4",
+        "8f2a1ae63c74b9dd",
+        "90da06a465b602aa",
+        "916c12786e8af10f",
+        "98a06d2daed48380",
+        "9b00b0d3634ef72d",
+        "a0b31a732f51dec6",
+        "a63aad3bf0fae84c",
+        "a8ec739eebbd56ab",
+        "b11886c5edc94d72",
+        "b1b23bef5e836cde",
+        "b2b56d7be745c58a",
+        "b8078d61ce6a06ea",
+        "c60e87ca72baac95",
+        "cc5dcab68bf8be14",
+        "d00cd9f34d69d5c6",
+        "d6c4a3e7ea599566",
+        "d7984de81db07d3c",
+        "e47f7bfc3ca648c3",
+        "e8300da8152b6a53",
+        "eff1d9819405ce0f",
+        "f0707b7ec856f7bb",
+        "f2a5183e2e822a7f",
+        "f2d9c3061f831d18",
+        "f358a434c8327ab0",
+        "fe4a0e40ba19d00e",
+        "ff1f00e05a013dbd"
+      ],
+      "human": "YYNYYYNN",
+      "yes_by_suite": {
+        "economics": 11,
+        "genome": 14,
+        "integrity": 13,
+        "attention": 9,
+        "translation": 6,
+        "oversight": 11,
+        "bilateral": 11,
+        "metacritic": 12
+      },
+      "agreements": 5,
+      "agreements_without_h": 5,
+      "performance": {
+        "calls": 8,
+        "items": 140,
+        "seconds": 1244.681592,
+        "items_s": 0.112,
+        "median_s": 112.361654,
+        "p95_s": 353.493204,
+        "tokens": {
+          "prompt_tokens": 6474,
+          "eval_runs": 752
+        }
+      }
+    }
+  },
+  "smokes_sha256": "548a8be3b63f983b3d1266566c6812c937a579f319e29a0a02b627ed006ef274",
+  "smokes_usd": 0.0001772,
+  "cloud_usd": 0.0160296,
+  "wire": [
+    {
+      "n": 140,
+      "changed": 14,
+      "flips": 0,
+      "review_boundary": 0,
+      "high_boundary": 0,
+      "max_abs": 1.560457321692077e-08
+    },
+    {
+      "n": 140,
+      "changed": 28,
+      "flips": 0,
+      "review_boundary": 0,
+      "high_boundary": 0,
+      "max_abs": 1.2635496315915873e-08
+    },
+    {
+      "n": 140,
+      "changed": 0,
+      "flips": 0,
+      "review_boundary": 0,
+      "high_boundary": 0,
+      "max_abs": 0.0
+    }
+  ],
+  "rubric": [
+    {
+      "n": 140,
+      "changed": 140,
+      "flips": 2,
+      "review_boundary": 4,
+      "high_boundary": 1,
+      "max_abs": 0.5622128293611257
+    },
+    {
+      "n": 140,
+      "changed": 140,
+      "flips": 2,
+      "review_boundary": 4,
+      "high_boundary": 1,
+      "max_abs": 0.5622128299769611
+    },
+    {
+      "n": 140,
+      "changed": 140,
+      "flips": 2,
+      "review_boundary": 4,
+      "high_boundary": 1,
+      "max_abs": 0.5622128299769611
+    }
+  ],
+  "pooling": [
+    {
+      "n": 140,
+      "changed": 139,
+      "flips": 0,
+      "review_boundary": 0,
+      "high_boundary": 0,
+      "max_abs": 0.08516740701236103
+    },
+    {
+      "n": 140,
+      "changed": 139,
+      "flips": 0,
+      "review_boundary": 0,
+      "high_boundary": 0,
+      "max_abs": 0.08516739998713807
+    },
+    {
+      "n": 140,
+      "changed": 139,
+      "flips": 0,
+      "review_boundary": 0,
+      "high_boundary": 0,
+      "max_abs": 0.08516739998713807
+    }
+  ],
+  "routing": [
+    {
+      "all": {
+        "review": 75,
+        "no-signal": 41,
+        "unverified": 24
+      },
+      "developer": {
+        "review": 69,
+        "no-signal": 40,
+        "unverified": 23
+      },
+      "critical_positive": {
+        "review": 24
+      },
+      "positive": {
+        "review": 66
+      }
+    },
+    {
+      "all": {
+        "review": 75,
+        "no-signal": 41,
+        "unverified": 24
+      },
+      "developer": {
+        "review": 69,
+        "no-signal": 40,
+        "unverified": 23
+      },
+      "critical_positive": {
+        "review": 24
+      },
+      "positive": {
+        "review": 66
+      }
+    },
+    {
+      "all": {
+        "review": 75,
+        "no-signal": 41,
+        "unverified": 24
+      },
+      "developer": {
+        "review": 69,
+        "no-signal": 40,
+        "unverified": 23
+      },
+      "critical_positive": {
+        "review": 24
+      },
+      "positive": {
+        "review": 66
+      }
+    }
+  ]
+}
