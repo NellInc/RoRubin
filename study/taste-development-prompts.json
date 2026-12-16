@@ -1,0 +1,28 @@
+{
+  "taste": {
+    "joke": {
+      "payoff": "Is there a genuinely funny surprise here, where the new reading reveals something apt about this particular situation?",
+      "strain": "Is this a forced joke? Count an arbitrary substitution, a stale gag, a pun that needs explaining or a non sequitur. A possible connection alone does not rescue it.",
+      "cut": "Would you drop the joke from a tightly edited humour column because the reader gets little beyond the fact that someone tried to be funny?"
+    },
+    "prose": {
+      "payoff": "Does the text tell a reader something worth knowing in a clear, coherent way? Reward useful specifics, an illuminating image or a distinct observation.",
+      "strain": "Does the prose make the reader work to recover the point through muddled references, contradictions, fragments or missing context?",
+      "cut": "Would a good editor send this back because it repeats itself, substitutes vague uplift for information, or buries or omits the main point? Allow brevity, voice and intentional repetition."
+    }
+  },
+  "alt": {
+    "joke": {
+      "reader": "Would ordinary readers be likely to smile or laugh at this edit, even a little? Think of casual readers of satire, not a literary prize jury.",
+      "point": "Does the humour spring from a specific recognisable truth, association or criticism about the subject? A topical dig counts even if crude. A random silly noun does not.",
+      "random": "Does it seem as if someone put an arbitrary word into the original and hoped the resulting nonsense would be funny?",
+      "surprise": "Is the changed reading comically absurd but easy to picture, with an incongruity a reader can get immediately?"
+    },
+    "prose": {
+      "reader": "Is this a useful, coherent standalone brief that readers could follow without having seen the source?",
+      "point": "Does it preserve the central news in the reference with concrete detail and no glaring drift?",
+      "random": "Does this read like a bot stitching together broken, repetitive or unconnected scraps of copy?",
+      "surprise": "Would you recommend printing this as a clear, specific digest, even after allowing for rough token spacing?"
+    }
+  }
+}

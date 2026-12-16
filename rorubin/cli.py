@@ -42,6 +42,7 @@ def _main():
     cmds = p.add_subparsers(dest="cmd", required=True)
     lab_cli.configure(cmds)
     commands = {
+        "taste": "Flag forced humour and copy that earns little space. Supply JSON drafts with kind, context and text.",
         "lint": "Find unclear wording and repetition in a text file.",
         "reader": "Test a draft against a reader's task and compare rewrites.",
         "revise": "Check what a rewrite changed or lost.",
@@ -73,6 +74,7 @@ def _main():
         if name in ("compare", "replay"):
             c.add_argument("other", type=Path)
         if name in (
+            "taste",
             "rank",
             "play",
             "critique",
@@ -83,7 +85,7 @@ def _main():
             "reader",
         ):
             g = c.add_mutually_exclusive_group(
-                required=name in ("critique", "panel", "bollocks")
+                required=name in ("critique", "panel", "bollocks", "taste")
             )
             g.add_argument(
                 "--cache",
@@ -214,6 +216,10 @@ def _main():
         out = audit(data)
     elif a.cmd == "access":
         out = accessible(data)
+    elif a.cmd == "taste":
+        from .taste import assess
+
+        out = assess(data, judge)
     elif a.cmd == "critique":
         out = critique(data, judge, deep=a.deep)
     elif a.cmd == "bollocks" and (a.lines or a.grounded or a.direct_fit):

@@ -1,0 +1,14 @@
+[
+  {"kind":"joke","context":"A report on a council's new online service. Residents must print and post a form to register.","text":"The council has gone paperless. You supply the paper."},
+  {"kind":"prose","context":"A museum label explaining why a portrait has two left hands. The artist moved one hand and the old paint became visible with age.","text":"The portrait offers a compelling reminder of the many layers that make up the creative process."},
+  {"kind":"joke","context":"A review of an app that sends a push notification every time you finish a chapter.","text":"Somewhere, a bookmark is updating its CV."},
+  {"kind":"prose","context":"A short article about a town where the last bus leaves at 6.10 and the late shift at the factory ends at 6.15.","text":"The last bus leaves five minutes before the factory lets out."},
+  {"kind":"joke","context":"An article about how a shared diary finds an empty slot and immediately fills it with a meeting.","text":"At last, a cure for free time."},
+  {"kind":"prose","context":"A feature on how apprentices learn to tune pianos by listening for beats between two notes.","text":"There is listening, and then there is listening. The difference, as any piano tuner will tell you, is everything."},
+  {"kind":"joke","context":"A feature on libraries lending power tools as well as books.","text":"A cordless drill walks into a library. The librarian says, ‘I suppose you want the twist at the end.’"},
+  {"kind":"prose","context":"A caption for a photograph of an empty hat stand in the home of a man whose wife has died. He still leaves the bottom hook free for her.","text":"He hangs his hat on the top hook. The bottom one is hers."},
+  {"kind":"joke","context":"A software review. The first release of the new productivity tool has been delayed for the third time.","text":"Productivity has left the chat."},
+  {"kind":"prose","context":"An opening paragraph on a programme paying landlords to insulate rented homes. Tenants pay the heating bills.","text":"The person who pays for the insulation is seldom the person who saves on the heating."},
+  {"kind":"joke","context":"A column on expensive trains. The ticket machine asks whether the passenger has a railcard.","text":"I told it I had a mortgage. It asked if I wanted a return."},
+  {"kind":"prose","context":"A passage explaining why the archive has no letters from the women who ran the strike. The police took the letters and destroyed them.","text":"The silence of the archive speaks volumes about whose voices we choose to hear."}
+]
