@@ -37,7 +37,7 @@ def _main():
 
     p = argparse.ArgumentParser(
         prog="rorubin",
-        description="Compare drafts, check translations and test products or games. Use COMMAND --help for inputs.",
+        description="Playtest games, cut waffle and check what a rewrite or translation lost.",
     )
     cmds = p.add_subparsers(dest="cmd", required=True)
     lab_cli.configure(cmds)
@@ -46,6 +46,7 @@ def _main():
         "reader": "Test a draft against a reader's task and compare rewrites.",
         "revise": "Check what a rewrite changed or lost.",
         "critique": "Ask a decision model to review each paragraph.",
+        "bollocks": "The B*llocks Test: check whether the argument, joke or analogy makes sense.",
         "rank": "Compare products against required and optional criteria.",
         "panel": "Compare alternatives in both orders for each task.",
         "translate": "Check a translation for changes in meaning or details.",
@@ -62,7 +63,7 @@ def _main():
             "source",
             type=Path,
             help="UTF-8 text file"
-            if name in ("lint", "critique")
+            if name in ("lint", "critique", "bollocks")
             else "JSON file with original, reader and task; see examples/reader.json"
             if name == "reader"
             else "JSON input file",
@@ -73,12 +74,15 @@ def _main():
             "rank",
             "play",
             "critique",
+            "bollocks",
             "revise",
             "panel",
             "translate",
             "reader",
         ):
-            g = c.add_mutually_exclusive_group(required=name in ("critique", "panel"))
+            g = c.add_mutually_exclusive_group(
+                required=name in ("critique", "panel", "bollocks")
+            )
             g.add_argument(
                 "--cache",
                 type=Path,
@@ -92,6 +96,12 @@ def _main():
             c.add_argument("--max-bytes", type=int)
             if name == "play":
                 g.add_argument("--local", type=Path)
+        if name == "bollocks":
+            c.add_argument(
+                "--defences",
+                type=Path,
+                help="Read proposed interpretations and plain rewrites from JSON.",
+            )
         if name == "critique":
             c.add_argument(
                 "--deep",
@@ -126,7 +136,7 @@ def _main():
         judge = local_model(read(a.local))
     data = (
         a.source.read_text(encoding="utf-8")
-        if a.cmd in ("lint", "critique")
+        if a.cmd in ("lint", "critique", "bollocks")
         else read(a.source)
     )
     if a.cmd == "test":
@@ -179,6 +189,10 @@ def _main():
         out = accessible(data)
     elif a.cmd == "critique":
         out = critique(data, judge, deep=a.deep)
+    elif a.cmd == "bollocks":
+        from .bollocks import review as meaning
+
+        out = meaning(data, judge, defences=read(a.defences) if a.defences else None)
     else:
         out = review(data)
     print(json.dumps(out, indent=2, ensure_ascii=False, allow_nan=False))

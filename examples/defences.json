@@ -1,0 +1,9 @@
+{
+  "3": {
+    "quote": "Congratulations. You’ve just acquired a ferry company.",
+    "literal": "The sender now owns a ferry company.",
+    "intended": "The new wording promises delivery despite a possible cancellation.",
+    "assumption": "Promising delivery means owning the carrier.",
+    "plain": "The ferry can still be cancelled. You’ve just promised delivery anyway."
+  }
+}

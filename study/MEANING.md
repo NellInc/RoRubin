@@ -1,0 +1,11 @@
+# The B\*llocks Test: comparison plan
+
+We want to catch the fluent sentence that falls apart when someone asks what it means. A checker that objects to every joke is of little use.
+
+**Material.** The [panel](meaning-pairs.json) contains 104 original English setups, 13 for each of eight problems. Each has two endings: first the suspected fault, then the control. The same generative assistant drafted the questions, examples and labels. Those labels are open to dispute, especially for comedy. This is an internal challenge set. We used the ferry joke and the batching claim for development and excluded both from the panel. Freeze the prompts, examples and scoring code before sending the panel. No tuning on its answers.
+
+**Three ways of asking Gemini Decision 2.** Compare a single direct question, the existing 22-question deep review and all eight meaning questions. Run each on the same 208 passages. Every passage gets every question in its arm. Give the judges no expected answers, category names from the data, or pair IDs. Never put both endings in one request. Use eight groups of 26, shuffling by text digest, rotating which method goes first. The old review treats its inputs as paragraphs in a document. The other methods treat them as independent items. This compares deployed prompts and batching together. Rewrites and the optional defence stage are outside this comparison.
+
+**Scoring.** A passage goes to review if any score reaches 0.50. Primary contrast: percentage correct for the eight questions minus the direct question. Report a descriptive 95% percentile interval over 10,000 resamples of whole setups (seed 2704). Also compare with deep review. Report misses, false alarms, both endings correct, and how often the intended question itself caught the fault. Count uncertain peaks from 0.35 up to 0.50 as negative at the primary threshold. Show sensitivity at 0.35 and 0.65. These thresholds are conventions. Multiple questions give more chances to flag a passage. Count requests, questions, provider input tokens and serial submission time. No selective retries or discarded scores. A transport error may resume from the first missing request. Missing answers invalidate scoring.
+
+Panel SHA-256: `3f58260356df158b5f4110cccd58df6d68b43618eb0a563d806e0effbf11cc0b`.
