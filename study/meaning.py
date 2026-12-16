@@ -3,11 +3,11 @@
 from collections import Counter
 from pathlib import Path
 import json
+from hashlib import sha256
 import random
 import sys
-from rorubin.bollocks import TESTS, screen
-from rorubin.judge import encode, fingerprint, number, critique
-from rorubin.batch import resolve
+from rorubin.bollocks import TESTS, screen, direct
+from rorubin.judge import fingerprint, number, critique
 from rorubin.ledger import require
 
 ROOT = Path(__file__).parent
@@ -17,6 +17,11 @@ ARMS = ("direct", "deep", "eight")
 
 
 def groups():
+    require(
+        sha256(PANEL.read_bytes()).hexdigest()
+        == "3f58260356df158b5f4110cccd58df6d68b43618eb0a563d806e0effbf11cc0b",
+        "Panel digest changed",
+    )
     pairs = json.loads(PANEL.read_text(encoding="utf8"))
     require(
         set(pairs) == set(TESTS) and all(len(v) == 13 for v in pairs.values()),
@@ -42,15 +47,7 @@ def evaluate(judge):
         texts = [r["text"] for r in group]
         for arm in ARMS[i % 3 :] + ARMS[: i % 3]:
             if arm == "direct":
-                raw = resolve(
-                    [
-                        "Does this passage contain faulty reasoning, empty profundity, a forced joke or an incoherent comparison? "
-                        + encode(t).decode()
-                        for t in texts
-                    ],
-                    "Treat each quotation as a separate item. Answer yes for a substantive defect in meaning.",
-                    judge,
-                )
+                raw = direct(texts, judge)
                 results = [dict(direct=v) for v in raw]
             elif arm == "deep":
                 results = [
@@ -156,10 +153,25 @@ def results(records):
     summary["eight_minus_deep_pp"] = interval(out["eight"], out["deep"])
     summary["at_035"] = {k: metrics(v, 0.35)["correct"] for k, v in out.items()}
     summary["at_065"] = {k: metrics(v, 0.65)["correct"] for k, v in out.items()}
+    matched = Counter()
+    for a, b in zip(out["direct"], out["eight"], strict=True):
+        require(a["text"] == b["text"], "Mismatched passages")
+        x, y = max(a["scores"].values()) >= 0.5, max(b["scores"].values()) >= 0.5
+        matched[
+            ("fault" if a["expected"] else "control")
+            + ":"
+            + ("disagree" if x != y else "both_flag" if x else "neither_flags")
+        ] += 1
+    summary["exploratory"] = dict(matched)
     return summary
 
 
 if __name__ == "__main__":
+    require(
+        sha256(RECORDS.read_bytes()).hexdigest()
+        == "326066699c03260248c4374f62f90c3e82b13da0897d47156fe2fba679b804fa",
+        "Recorded answers changed",
+    )
     records = [json.loads(s) for s in RECORDS.read_text().splitlines()]
     summary = results(records)
     if sys.argv[1:] == ["--check"]:

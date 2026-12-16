@@ -4,6 +4,7 @@ import re
 from .batch import resolve
 from .judge import encode
 from .ledger import label, require
+from copy import deepcopy
 
 TESTS = {
     "semantic-coherence": "Do the words make incompatible claims, confuse categories or join ideas that make no sense together, even under a charitable reading?",
@@ -23,6 +24,19 @@ GUIDE = (
     "A joke must still earn its leap. Do not excuse nonsense because it sounds clever. "
     "Do not attribute a quoted bad example to an author who is criticising it. "
 )
+
+
+def direct(passages, judge):
+    """Ask one question per passage without the neighbouring paragraphs."""
+    return resolve(
+        [
+            "Does this passage contain faulty reasoning, empty profundity, a forced joke or an incoherent comparison? "
+            + encode(t).decode()
+            for t in passages
+        ],
+        "Treat each quotation as a separate item. Answer yes for a substantive defect in meaning.",
+        judge,
+    )
 
 
 def screen(passages, judge, *, independent=False):
@@ -154,6 +168,29 @@ def challenge(passages, defences, judge):
     return reports
 
 
+def triage(passages, judge, *, independent=False):
+    """Prepare both batches even when the first is waiting for a file reply."""
+    missing = []
+    try:
+        rows = screen(passages, judge, independent=independent)
+    except FileNotFoundError as exc:
+        missing.append(str(exc))
+    try:
+        single = direct(passages, judge)
+    except FileNotFoundError as exc:
+        missing.append(str(exc))
+    if missing:
+        raise FileNotFoundError("\n".join(missing))
+    for row, score in zip(rows, single, strict=True):
+        row["direct"] = score
+        row["eight_status"] = row["status"]
+        if (score >= 0.5) != (row["status"] == "review"):
+            row["status"] = "disagree"
+        elif 0.35 <= score < 0.5:
+            row["status"] = "uncertain"
+    return rows
+
+
 def review(text, judge, *, defences=None, generate=None, second_judge=None):
     """Optional generator receives the paragraph list and first-pass evidence."""
     require(label(text), "Empty draft")
@@ -161,9 +198,9 @@ def review(text, judge, *, defences=None, generate=None, second_judge=None):
         generate is None or defences is None, "Choose supplied or generated defences."
     )
     passages = [p.strip() for p in re.split(r"\r?\n[ \t]*\r?\n", text) if p.strip()]
-    rows = screen(passages, judge)
+    rows = triage(passages, judge)
     if generate is not None:
-        defences = generate(tuple(passages), rows)
+        defences = generate(tuple(passages), deepcopy(rows))
         require(
             isinstance(defences, dict) and defences, "Generator returned no defences."
         )

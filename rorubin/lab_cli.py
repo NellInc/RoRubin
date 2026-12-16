@@ -1,4 +1,4 @@
-"""Offline research workflow; network submissions always belong to the caller."""
+"""Prepare review requests locally. The caller decides whether to send them."""
 
 import json
 from pathlib import Path
@@ -22,7 +22,7 @@ def configure(commands):
         "ablate": "Remove each paragraph in turn and show what disappears.",
         "calibrate": "Compare predicted scores with known outcomes.",
         "admit": "Check the evidence and approvals for a proposed rule set.",
-        "compare": "Compare judges on cases withheld from selection.",
+        "compare": "Compare judges on cases you set aside before choosing a judge.",
         "economics": "Compare cost, time and confirmed faults found.",
         "diff": "Compare two reports on the same cases.",
         "ledger": "Check a history of permissions, actions and promises.",
@@ -72,7 +72,7 @@ def execute(a):
         if GeminiFiles.name in names:
             ledger.require(
                 (a.max_questions, a.max_bytes) == (1000, 198000),
-                "Native sender uses fixed limits",
+                "For Gemini files, keep the defaults of 1,000 questions and 198,000 bytes per request.",
             )
         judges = [
             GeminiFiles(a.cache)
@@ -95,7 +95,7 @@ def execute(a):
                 "Expected a list of cases with id and suite, or an object with a cases list. See examples/lab.json."
                 + hint
             )
-        ledger.require(not a.memo or judges, "A memo requires a provider")
+        ledger.require(not a.memo or judges, "Set --cache to use --memo with a judge.")
         with memo(a.memo) as scores:
             return lab.run(
                 cases,

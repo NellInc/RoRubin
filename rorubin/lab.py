@@ -78,14 +78,18 @@ def rubric(suite):
 def run(
     cases, judges=(), *, registry=None, memo=None, audit=0.05, seed="0", profile=None
 ):
-    """A fact is a trusted external observation: true means failure, absent means unknown."""
+    """For each rule, use true for a confirmed failure, false for a confirmed pass.
+    Omit the rule from facts if nobody has verified the outcome.
+    """
     catalog = validate(registry) if registry is not None else pack()
     identity = fingerprint(catalog)
     require(
         isinstance(cases, list) and cases,
         "Supply at least one case with an id and suite.",
     )
-    require(number(audit) and 0 <= audit <= 1, "Invalid audit fraction")
+    require(
+        number(audit) and 0 <= audit <= 1, "Set the audit fraction between 0 and 1."
+    )
     require(
         len(judges) <= 2
         and all(isinstance(x, (DecisionAPI, GeminiFiles)) for x in judges)
@@ -118,7 +122,7 @@ def run(
             isinstance(facts, dict)
             and set(facts) <= set(selected)
             and all(type(x) is bool for x in facts.values()),
-            "Facts must be selected boolean failure indicators",
+            "In facts, use selected rule IDs as keys and true or false as values.",
         )
         text = case.get("evidence", "")
         require(isinstance(text, str), "Evidence must be text")
@@ -189,7 +193,10 @@ def run(
                 store.update(zip(todo, answers, strict=True))
             for key, (row, _) in zip(ids, selected):
                 score = store[key]
-                require(number(score) and 0 <= score <= 1, "Invalid memo score")
+                require(
+                    number(score) and 0 <= score <= 1,
+                    "The saved score must be a number from 0 to 1.",
+                )
                 row["scores"][judge.name] = score
         if missing:
             raise FileNotFoundError("\n".join(missing))
@@ -353,7 +360,7 @@ def admission(spec):
     for k, rows in spec["validation"].items():
         require(
             not set(spec["development_groups"]) & {r["group"] for r in rows},
-            "Reused development evidence",
+            "Use validation cases from groups you did not use to develop the rule.",
         )
         result = calibration(rows)
         totals = result["counts"]

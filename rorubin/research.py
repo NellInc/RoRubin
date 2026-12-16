@@ -13,7 +13,7 @@ def design(spec):
     base = spec["base"]
     require(
         isinstance(base, dict) and base and spec["factors"],
-        "Need reference and interventions",
+        "Supply a nonempty base object and at least one change in factors.",
     )
     variants = [(base, None, "baseline")]
     for field, change in spec["factors"].items():

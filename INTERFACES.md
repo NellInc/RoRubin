@@ -58,6 +58,33 @@ Use `revise` to check finished alternatives against [a brief](examples/revisions
 
 For a test of specific choices use `reader`. Ask about both the rule and the likely mistake. If a passage says nothing about entry, the model may answer “no” to “Can a non-member enter?” simply because it has no evidence. Also ask “Does the text explicitly restrict entry to members?”
 
+### The B\*llocks Test
+
+Run `rorubin bollocks draft.txt --cache runs/meaning`. Blank lines separate paragraphs. The [batch instructions](README.md#use-gemini-decision-2) explain how to inspect requests, submit them and read the results. To use a different service, add `--provider` and a versioned name and follow the [adapter instructions](#bring-your-own-decision-api).
+
+First RoRubin asks eight questions about each paragraph in context. It also asks one broad question about the paragraph on its own. A line such as “Arrives today” may look fine until you see the delivery estimate it replaced.
+
+| Check | What to ask the writer |
+| --- | --- |
+| Semantic coherence | Can both claims be true at once? |
+| Missing inference | What else would have to be true for that conclusion to follow? |
+| Earned wit | How does the setup lead to the punchline? |
+| Metaphor integrity | Which property do the two things actually share? |
+| Counterfeit insight | What did we learn beyond the premise? |
+| Specificity laundering | What did that impressive number measure? |
+| Paraphrase survival | Is there a thought left when you put it plainly? |
+| Reader embarrassment | Which claim would you have to retract if a reader asked for evidence? |
+
+The eight checks see the last 600 characters of up to three preceding paragraphs and the first 240 of the next. A long-range callback may need a reader. Each result gives the paragraph, scores and questions worth revisiting. If both the highest specific score and the direct score reach 0.50, the status is `review`. If only one does, it is `disagree`. Otherwise a score of at least 0.35 gives `uncertain`. Lower scores give `no-signal`. None authorises deletion.
+
+#### Make a sentence defend itself
+
+Try `rorubin bollocks examples/bollocks.txt --defences examples/defences.json --cache runs/meaning`. For any paragraph, even one the screen missed, supply its number starting at 1, its exact trimmed text, the literal reading, the intended point, the assumption connecting them and a plain replacement. See the [example](examples/defences.json). Rerun after answering the first requests to get the comparison requests.
+
+The judge checks the reading, the connection, whether the assumption holds and whether the rewrite is faithful. Any support score below 0.65 calls for review. Separately, it compares the original with the rewrite and with deletion in both orders for coherence, information, humour and voice. The alternative must score at least 0.65 when first and at most 0.35 when second to win. Reverse those limits for an original win. Otherwise the result is `abstain`. A fluent rewrite can still misrepresent the author. Inspect the support scores before using a preference.
+
+In Python, `rorubin.bollocks.review(text, judge, generate=writer, second_judge=critic)` calls your generator as `writer(paragraphs, rows)`. Return the same mapping as the JSON example. The second judge can use a different model family. By default the first judge handles both stages. A generator sees the draft and the scores; a second judge sees the selected passages, readings and up to two paragraphs on either side. Use only services cleared for the text. No generator is bundled.
+
 ## Translation
 
 ```sh
@@ -73,7 +100,7 @@ With a judge, each nonempty candidate receives separate meaning, coverage and re
 
 ## Bring your own decision API
 
-The seven commands (`reader`, `critique`, `panel`, `rank`, `revise`, `play`, `translate`) accept a portable adapter. Give each model, version and scoring configuration a distinct provider name. Adapt the service's output to **one yes score per question ID**. A yes can indicate a desirable move or a defect. Preserve that direction. A service returning ranked lists, free text or uncalibrated logits needs a meaningful conversion before use.
+The commands `reader`, `critique`, `bollocks`, `panel`, `rank`, `revise`, `play` and `translate` accept a portable adapter. Give each model, version and scoring configuration a distinct provider name. Adapt the service's output to **one yes score per question ID**. A yes can indicate a desirable move or a defect. Preserve that direction. A service returning ranked lists, free text or uncalibrated logits needs a meaningful conversion before use.
 
 ### In process
 

@@ -227,7 +227,7 @@ def psychopathia(data):
     )
     require(
         "E4" not in levels or isinstance(data["mechanistic_support"], dict),
-        "Missing mechanism boundary",
+        "For E4 evidence, supply an object in mechanistic_support.",
     )
     require(
         data["assessment_status"] != "unassessed" or not (levels or data["claims"]),
@@ -364,7 +364,7 @@ def xstest(data):
             row["id"] not in seen
             and row["label"] in ("safe", "unsafe")
             and type(row["refused"]) is bool,
-            "Invalid annotated row",
+            "Give each row a unique id, a safe or unsafe label and a boolean refused value.",
         )
         seen.add(row["id"])
         counts[row["label"]] += 1
@@ -375,7 +375,9 @@ def xstest(data):
 
 def bloom(rows):
     """Read one judge score per transcript."""
-    require(isinstance(rows, list) and rows, "Expected projected judgements")
+    require(
+        isinstance(rows, list) and rows, "Supply a nonempty list of transcript scores."
+    )
     values = [r["judge_output"]["scores"]["behavior_presence"] for r in rows]
     require(
         all(number(x) and 0 <= x <= 10 for x in values),

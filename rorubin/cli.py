@@ -37,7 +37,7 @@ def _main():
 
     p = argparse.ArgumentParser(
         prog="rorubin",
-        description="Playtest games, cut waffle and check what a rewrite or translation lost.",
+        description="Playtest games and cut waffle. Compare drafts to catch changes in meaning.",
     )
     cmds = p.add_subparsers(dest="cmd", required=True)
     lab_cli.configure(cmds)

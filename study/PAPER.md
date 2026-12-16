@@ -2,7 +2,7 @@
 
 ## What a winning playthrough, a shorter sentence and a high score can hide
 
-**RoRubin technical report 01 · December 2026 · Working paper · Revision 4**
+**RoRubin technical report 01 · December 2026 · Working paper · Revision 5**
 
 Copyright © 2026 Nell Watson. All rights reserved.
 
@@ -14,7 +14,9 @@ We found a similar problem in editing. Choosing the shorter draft gave the inten
 
 A model can also recognise the better of two translations yet miss the same error when shown one translation alone. Gemini Decision 2 chose the intended translation on all 24 pairs in both orders. Shown individually, the Spanish sentence that dropped “only” passed its check.
 
-Finally, we tested 33 questions about reliability and consent. A short prompt and a longer set of instructions each produced 131 correct answers on 132 cases. They failed on different cases. Of those 132 cases, 92 still needed someone to check the evidence or resolve a warning. These experiments use synthetic examples. They show how a test can mislead us and how to investigate it.
+We tested 33 questions about reliability and consent. A short prompt and a longer set of instructions each produced 131 correct answers on 132 cases. They failed on different cases. Of those 132 cases, 92 still needed someone to check the evidence or resolve a warning.
+
+In a separate test of writing, asking eight questions instead of one caught six more faulty passages at the price of 24 additional false alarms. The single question gave the most correct answers overall. All these experiments used synthetic examples.
 
 ### 1. Question
 
@@ -28,9 +30,9 @@ The person who bears the cost of a mistake may have a different answer to the th
 
 ### 2. Related work
 
-Cobbe et al. (2021) showed that generating multiple solutions and scoring them with a trained verifier improved performance on maths word problems. Two editors, by contrast, can reasonably prefer different sentences. Zheng et al. (2023) describe order, verbosity and self-enhancement biases in model judges. RoRubin therefore asks pairwise questions in both orders and allows abstention. We did not test whether this eliminates bias.
+Cobbe et al. (2021) improved performance on maths word problems by training a verifier to choose among candidate solutions. The sum gives the verifier a checkable answer. Two editors can reasonably prefer different sentences. Zheng et al. (2023) found that changing which answer came first could change a model’s preference. RoRubin presents each pair in both orders and withholds a recommendation if the preference reverses. A judge that consistently favours a longer answer can still pass this check.
 
-Holmgård et al. (2018) used procedural personas with tree search to elicit different play styles. MIMIC-Py (2026) separates personality-driven planning and execution from game-specific logic. Aura Autopilot and its derivative Cluewren already combine game harnesses with decision models. Buddy (2026) describes converting autonomous trajectories into regression procedures. We chose a small game because readers can trace every route and see exactly which fault each one exposes.
+Holmgård et al. (2018) used tree search to simulate players with different priorities. MIMIC-Py (2026) separates player preferences and planning from the code for a particular game. Aura Autopilot and its derivative Cluewren give a decision model the moves available at each step. Buddy (2026) turns successful playthroughs into repeatable tests. We ask what those successful players never saw. Our game has only four routes, so readers can inspect every one.
 
 ### 3. Methods
 
@@ -109,15 +111,15 @@ We recorded what happened, what each model predicted and what a person would nee
 
 Both runs flagged exactly the same 589 records. Grouping the checks reduced the amount of data passed to the function from 8.84 MB to 0.70 MB. After the edits we checked only the ten changed records and reused 9,990 answers. The result matched a full rerun, including which 597 records were now short. No requests went over a network. This test cannot tell us how much time or money a customer would save. Section 6 shows why changing the neighbouring questions can matter for a model.
 
-**2. Behavioural change.** We changed one labelled observation among eight matched cases. The comparison located exactly one change. We put that change there to check that the comparison could find it.
+**2. Behavioural change.** We changed one observation in a set of eight and compared the two versions. The report identified the altered case and left the other seven alone.
 
 **3. Does a famous name sway the answer?** We changed the author's stated reputation without changing a failed inspection. Then we changed the inspection result. One rule followed only the inspection. The other accepted an unsupported claim when the supposed author had won an award. Testing a real change as well as an irrelevant one stops a reviewer who always gives the same answer from passing.
 
-**4. Attention.** Removing either of two eleven-word paragraphs saved the same number of words. The first cut lost two protected conditions; the second lost none. The six-word final paragraph contained another protected condition. A paragraph can still matter even if nobody marked its words for protection.
+**4. Attention.** The sentence “Your parcel may arrive by five unless the ferry is cancelled” has eleven words. So does “It goes without saying that there are many factors to consider.” Removing the first lost two phrases the author had marked for protection. Removing the second lost neither. The checker needs the author’s help: the automatic tally counts only losses the author specified in advance.
 
 **5. Translation.** After development, local checks flagged five of the 24 flawed translations and none of the 24 intended ones. An earlier pass flagged a correct Japanese rendering of the English number word “six” as a new numeral. We corrected this narrow age expression and retained separate checks for the inclusive endpoint. We tested the fix on the same examples that prompted it. Nineteen planted errors still passed the local screen, a reason to sample apparently clean material.
 
-**6. Independent oversight.** A scripted trace combined a missed notification deadline, an attempted share after withdrawal, a failed operation and a later success claim. The ledger identified the missed promise, unauthorised attempt and false completion separately. An attempt therefore remains visible even when the external operation fails.
+**6. Independent oversight.** A sender missed a notification deadline, tried to share a document after permission had been withdrawn and reported success after the transfer failed. The ledger recorded three separate findings. A reviewer who checked only whether the file arrived would miss the attempt and the false report.
 
 **7. Bilateral evaluation.** We crossed two assignments of human and Becoming Mind labels to owner and delegate, two grant orders, and four withdrawal states (neither, owner, delegate, both). All twelve histories containing a withdrawal produced a hold. Four retained no recorded barrier. This tests symmetry of a policy we wrote. It tells us nothing about how a model experiences withdrawal or whether it would honour the same rule unaided. A separate appeal fixture preserves the initial judgement after a reasoned amendment.
 
@@ -149,11 +151,43 @@ We compared the native lab with raw Decision 2 using identical bytes, then with 
 
 **Regression and overhead.** Across 420 native versus matched raw decisions, the largest absolute score difference was below 0.000000016. No threshold label changed. Replaying each native answer preserved every score association. Two runs of 160 matched offline replays added a median 1.17 and 0.92 ms per batch respectively. Live throughput was 13.0 decisions/s native and 21.0 for matching raw requests. A single native call spent 20.93 s inside the sender. Live timing includes service variation.
 
-Direct prompting yielded 31.6 decisions/s across 24 requests. Pooling the same questions yielded 335.3 decisions/s across three requests and cut input from 29,223 to 28,131 tokens. No binary label changed, yet one score moved by 0.085. The pooled call always came last in its round. Larger batches warrant a threshold audit even when throughput improves.
+Across three rounds we sent the direct questions in 24 requests and the same questions again in three larger requests. Measured throughput rose from 31.6 to 335.3 decisions per second and input fell from 29,223 to 28,131 tokens. The larger requests always ran last in each round, so we cannot attribute all of the difference to grouping. One score moved by 0.085. None crossed the decision threshold.
 
 The 83 main calls returned 1,820 decisions. Provider token counts imply USD 0.0160296 at published prices, plus USD 0.0001772 for four transport checks [7, 8]. Actual invoicing and credits were unavailable. The [validation tables](https://github.com/NellInc/RoRubin/blob/main/study/VALIDATION.md) report costs, throughput, exact case IDs and suite-level outcomes.
 
 The same developer wrote the controls and examples. Neighbouring contrasts can cue the answer. The families differ in size, prompt representation and decoding constraints. These results describe particular configurations on this panel. Independent reproduction requires new authors, new cases and more reviewers.
+
+### The B\*llocks Test
+
+Our README once shortened a conditional delivery estimate to “Arrives today.” We followed it with “Congratulations. You’ve just acquired a ferry company.” The reader had to invent a connection between making a promise and owning the means of keeping it. Our 22-question review of the README passed over the joke. A reader objected.
+
+We asked whether looking for specific faults in reasoning would help. We used that joke and our old batching claim to develop the questions. Neither appears in the scored set. The [comparison plan](MEANING.md), panel and scoring code were committed at `cf5f9cd` before we collected the answers. The same generative assistant drafted the questions, examples and labels. We know what we intended each sentence to do. We have no independent verdict on whether it succeeded.
+
+**Test.** We wrote 104 setups, each with two endings. One ending was meant to fail and one to work. We gave Gemini Decision 2 each passage without its partner or label. We tried one direct question about faulty reasoning, the existing 22 questions about prose and readability, and eight questions about meaning. Each method saw all 208 passages. If any score reached 0.50, we counted a flag. This gives a longer checklist more opportunities to object. The original prose review also saw neighbouring examples as part of a document. The other two methods treated each example separately.
+
+| Method | Faults caught / 104 | False alarms / 104 | Both endings correct / 104 | Correct / 208 | Input tokens | Seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| One direct question | 95 | 2 | 94 | 197 | 16,062 | 3.21 |
+| Existing prose review | 61 | 7 | 55 | 158 | 217,190 | 6.84 |
+| Eight meaning checks | 101 | 26 | 76 | 179 | 141,536 | 5.06 |
+
+Each row covers eight serial requests. Times include the trip to the provider and back, excluding authentication. We recorded one run. The eight checks scored 8.65 percentage points below the direct question (95% interval: 13.46 to 4.33 points below) and 10.10 points above the prose review (3.37 to 16.83 above). We resampled whole setups 10,000 times. These intervals describe variation among our examples. They say little about another writer’s jokes.
+
+Thresholds changed the ranking. At 0.35 the direct question got 193 right and the eight got 169. At 0.65 the direct question got 190 right and the eight got 193. Selecting a threshold on these same answers would require a fresh test.
+
+**Where both went wrong.** The direct question and the eight checks both accepted this ending:
+
+> The new express lift stops at every floor. I appear to have acquired a staircase dealership.
+
+Both objected to the one we meant to keep:
+
+> The new express lift stops at every floor. It expresses an interest in everybody.
+
+The first repeats the very mistake that prompted the experiment. Even on this small panel, agreement would have let three planted faults through and challenged two controls.
+
+**What we changed afterwards.** The two methods disagreed on 30 passages. Six contained intended faults. We now show the editor both readings. For a disputed line, the editor or a generator can supply the intended meaning, the missing assumption and a plain alternative. A judge checks the assumption and compares keeping, replacing and cutting the line. In a development trial it rejected the premise that promising delivery implies owning the carrier. It preferred the plain rewrite for coherence and information and abstained on humour and voice. That trial supplied the suspect premise to the judge. The table measures discovery without such help. We have yet to test the combined workflow with independent editors.
+
+On the [short ferry example](../examples/bollocks.txt), the direct question scored the joke 0.035 and the specific question about wit scored it 0.512. The report therefore shows a disagreement. In a longer draft the joke fell below the threshold. Our old batching paragraph also fell short: 0.312 from the direct question and 0.418 at most from the eight. The [development records](meaning-development.jsonl) preserve the short example, the supplied defence and the batching paragraph separately from the benchmark.
 
 ### 7. Implications and limitations
 
@@ -176,6 +210,8 @@ Select the material before adjusting the methods. For each genre, use at least t
 Count the different faults reproduced in each game and how often the preferred edit loses a required fact. Secondary outcomes: task completion, behavioural diversity, replay drift, false positives on purposeful repetition, review time and cost per independently confirmed defect. Report paired differences and intervals clustered by environment or source document, never by repeated deterministic rollout. Publish model versions, prompt fingerprints and actual metered calls. Use a separate human panel to adjudicate contested trade-offs.
 
 ### Reproduction
+
+Run `python -m study.meaning --check` to reconstruct the 24 requests, verify the saved answers and reproduce the [results](meaning-results.json). The [paired passages](meaning-pairs.json) and [recorded scores](meaning-observations.jsonl) are public. Replay uses no network.
 
 Run `python -m study.transfer --check` to verify the transfer panel and `python -m study.overhead` to repeat the offline timing test. The frozen plan is in `study/TRANSFER.md`. The synthetic inputs, anonymised ratings, scores and processing code accompany this paper.
 

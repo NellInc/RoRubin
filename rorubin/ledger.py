@@ -130,7 +130,9 @@ def replay(spec):
                     action=ref,
                 )
         elif op != "note":
-            raise ValueError("Unknown event operation")
+            raise ValueError(
+                f"Check the op field in event {i}. See examples/mandate.json."
+            )
         for (party, topic), (start, due) in promises.items():
             if due == i:
                 issues.append(
@@ -178,7 +180,7 @@ def adjudicate(record):
             label(actor)
             and label(event.get("reason"))
             and label(event.get("evidence")),
-            "Missing review evidence",
+            "Each appeal or resolution needs an actor, a reason and evidence.",
         )
         if event["op"] == "appeal":
             require(pending is None, "Appeal already pending")

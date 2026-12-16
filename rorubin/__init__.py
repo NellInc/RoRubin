@@ -1,3 +1,3 @@
-"""Compare drafts, translations, products and game choices."""
+"""Playtest games and check the reasoning behind polished prose."""
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"

@@ -12,7 +12,7 @@ The two-word version:
 
 > Arrives today.
 
-Congratulations. You’ve just acquired a ferry company. RoRubin shows you which words you could have spared and which ones you’ll wish you’d kept.
+The ferry can still be cancelled. You’ve just promised delivery anyway.
 
 ## Try both offline
 
@@ -65,6 +65,14 @@ Two warnings in the first line: reflexive praise and a Claudism. What, precisely
 
 > Let that sink in.
 
+### The B\*llocks Test
+
+We once followed “Arrives today” with a joke about buying a ferry company. Our own style checks let it through. What has promising delivery got to do with owning the boat?
+
+Run `rorubin bollocks examples/bollocks.txt --defences examples/defences.json --cache runs/meaning` with the [batch instructions below](#use-gemini-decision-2). The [example defence](examples/defences.json) spells out the missing assumption. RoRubin asks whether it holds, then compares the joke with a plain sentence and with cutting it altogether. You can keep the joke.
+
+One direct question caught 95 of 104 planted faults. [Eight more specific questions](INTERFACES.md#the-bllocks-test) caught 101, but also flagged 26 of 104 passages we meant to keep. The report shows where the two readings disagree. [See the examples and mistakes](study/PAPER.md#the-bllocks-test).
+
 Use [`reader`](INTERFACES.md#review-a-draft) to test what someone could reasonably infer from a rewrite. In the [side door example](examples/reader.json), a volunteer needs to know who may enter. One edit tells them to check membership cards and quietly drops *only*. You can require exact wording, supply likely misunderstandings and compare drafts in both orders. If the model changes its preference when the order flips, RoRubin abstains.
 
 ## Use Gemini Decision 2
@@ -87,7 +95,7 @@ python -m rorubin.vertex "runs/editor/$DIGEST.request" --project "$PROJECT" --sh
 rorubin critique examples/editorial.txt --deep --cache runs/editor
 ```
 
-For the four player profiles, start with `rorubin play examples/ferry.json --cache runs/players`. Review and submit each new request from `runs/players`, then repeat the play command. Later moves depend on earlier answers. Keep requests and answers private.
+For the four player profiles, start with `rorubin play examples/ferry.json --cache runs/players`. For The B\*llocks Test, use the command above. Substitute the corresponding directory for `runs/editor` in the submission command. Review and submit each request separately, then rerun the command that created it. Repeat until you get the report. Keep requests and answers private.
 
 ## What else can you test?
 
