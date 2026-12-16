@@ -2,22 +2,30 @@
 
 from heapq import heappop, heappush
 from .judge import encode, fingerprint, number
+from .providers import DecisionAPI
 
 
-def plan(prompts, context, max_bytes=198000, max_questions=1000):
+def plan(prompts, context, max_bytes=198000, max_questions=1000, *, judge=None):
     """Keep shared material in input, once per batch. Pack long items first."""
-    if not 1 <= max_questions <= 1000 or not 1 <= max_bytes <= 200000:
+    neutral = isinstance(judge, DecisionAPI)
+    if neutral:
+        max_questions, max_bytes = judge.max_questions, judge.max_bytes
+    elif not 1 <= max_questions <= 1000 or not 1 <= max_bytes <= 200000:
         raise ValueError("Invalid batch limits")
     unique = {}
     for i, p in enumerate(prompts):
         if not isinstance(p, str) or not p.strip():
             raise ValueError("Empty prompt")
         unique.setdefault(p, []).append(i)
-    base = dict(model="gemini-decision-2", input=context, questions={})
+    base = (
+        dict(provider=judge.name, context=context, questions={})
+        if neutral
+        else dict(model="gemini-decision-2", input=context, questions={})
+    )
     fixed = len(encode(base))
     if not unique:
         return []
-    items = {p: dict(type="noul", instructions=p) for p in unique}
+    items = {p: p if neutral else dict(type="noul", instructions=p) for p in unique}
     sizes = {p: len(encode(v)) for p, v in items.items()}
     if fixed + max(sizes.values()) + 5 > max_bytes:
         raise ValueError("One item exceeds the input limit")
@@ -38,7 +46,10 @@ def plan(prompts, context, max_bytes=198000, max_questions=1000):
 
     # Where even a full batch of the longest question fits, fill in order.
     # This keeps earlier full requests reusable when appending smaller items.
-    count_only = fixed + max_questions * (max(sizes.values()) + 8) <= max_bytes
+    count_only = (
+        fixed + max_questions * (max(sizes.values()) + 5 + len(str(max_questions - 1)))
+        <= max_bytes
+    )
     for _ in range(1 if count_only else minimum):
         open_pack()
     for prompt in sorted(items, key=lambda p: (-sizes[p], p)):
@@ -67,7 +78,7 @@ def plan(prompts, context, max_bytes=198000, max_questions=1000):
 
 
 def resolve(prompts, context, judge):
-    return resolve_packs(plan(prompts, context), len(prompts), judge)
+    return resolve_packs(plan(prompts, context, judge=judge), len(prompts), judge)
 
 
 def resolve_packs(packs, count, judge):
@@ -93,8 +104,8 @@ def resolve_packs(packs, count, judge):
     return values
 
 
-def stats(prompts, context):
-    return describe(plan(prompts, context), len(prompts))
+def stats(prompts, context, *, judge=None):
+    return describe(plan(prompts, context, judge=judge), len(prompts))
 
 
 def describe(packs, count):

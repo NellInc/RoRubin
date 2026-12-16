@@ -210,7 +210,7 @@ def inspect(spec, judge=None, threshold=0.65):
             for lens in ("meaning", "coverage", "register"):
                 slots.append((row, lens))
                 prompts.append(encode([lens, src, dst, a, b, context]).decode())
-    packs = plan(prompts, CONTEXT)
+    packs = plan(prompts, CONTEXT, judge=judge)
     if judge:
         values = resolve_packs(packs, len(prompts), judge)
         for (row, lens), v in zip(slots, values, strict=True):

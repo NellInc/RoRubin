@@ -6,6 +6,7 @@ from .judge import cached, critique, local_model, rank
 from .edit import second_pass as review, revisions
 from .panel import panel
 from .translate import inspect
+from .providers import exchange
 from .play import (
     audit,
     accessible,
@@ -55,8 +56,20 @@ def _main():
         if name in ("rank", "play", "critique", "revise", "panel", "translate"):
             g = c.add_mutually_exclusive_group(required=name in ("critique", "panel"))
             g.add_argument("--cache", type=Path)
+            c.add_argument(
+                "--provider",
+                help="Provider/version for portable decision files (requires --cache)",
+            )
+            c.add_argument("--max-questions", type=int)
+            c.add_argument("--max-bytes", type=int)
             if name == "play":
                 g.add_argument("--local", type=Path)
+        if name == "critique":
+            c.add_argument(
+                "--deep",
+                action="store_true",
+                help="Include editorial mannerisms, evasion and dismissiveness",
+            )
         if name == "play":
             c.add_argument("--profiles", type=Path)
             c.add_argument("--seeds", type=int, default=1)
@@ -66,7 +79,18 @@ def _main():
             c.add_argument("--fail", action="store_true")
     a = p.parse_args()
     judge = None
-    if getattr(a, "cache", None):
+    limits = {
+        k: v
+        for k, v in vars(a).items()
+        if k in ("max_questions", "max_bytes") and v is not None
+    }
+    if limits and not a.provider:
+        p.error("Custom limits require --provider")
+    if getattr(a, "provider", None) is not None:
+        if not a.cache:
+            p.error("--provider requires --cache")
+        judge = exchange(a.cache, a.provider, **limits)
+    elif getattr(a, "cache", None):
         judge = cached(a.cache)
     if getattr(a, "local", None):
         judge = local_model(read(a.local))
@@ -111,7 +135,7 @@ def _main():
     elif a.cmd == "access":
         out = accessible(data)
     elif a.cmd == "critique":
-        out = critique(data, judge)
+        out = critique(data, judge, deep=a.deep)
     else:
         out = review(data)
     print(json.dumps(out, indent=2, ensure_ascii=False, allow_nan=False))

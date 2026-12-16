@@ -1,6 +1,6 @@
 # RoRubin
 
-**RoRubin pairs generative AI with [Gemini Decision 2](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/) through the Gemini Decisions API.** Give a generator a brief and ask for alternatives. Give RoRubin the same brief, the alternatives and the evidence. It can ask hundreds of precise questions in one call, flag what the generator lost and show where the choice still needs a human.
+**RoRubin pairs generative AI with the decision API of your choice.** Use the built-in [Gemini Decision 2](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/) integration or [connect another decision service or local classifier](INTERFACES.md#bring-your-own-decision-api). Give a generator a brief and ask for alternatives. RoRubin tests them against the evidence, flags what went missing and shows where the choice still needs a human.
 
 > Only members may enter.<br>
 > Los socios pueden entrar.
@@ -9,18 +9,18 @@ The Spanish says members may enter. What about everybody else? Decision 2 caught
 
 [Run your first Decisions API batch](#run-your-first-decisions-api-batch) · [Working paper](study/PAPER.md) · [Model observations](study/observations.json) · [Interfaces](INTERFACES.md)
 
-## What the Decisions API makes possible
+## What decision APIs make possible
 
-RoRubin sends a shared input and a set of independently addressable yes/no questions (`noul`) to Decision 2. Each comes back with a score. A product team can keep its acceptance criteria separate, inspect disagreements and withhold a recommendation when two orders of the same comparison give conflicting answers.
+RoRubin batches questions about the same evidence. Each answer has its own ID and yes score. The Gemini Decisions API calls these questions `noul`. Other services can return probabilities or booleans through an adapter. Set batch limits per provider. A product team can inspect disagreements and withhold a recommendation when two orders of the same comparison give conflicting answers.
 
-| Give it | Ask Decision 2 |
+| Give it | Ask your decision model |
 | --- | --- |
 | A draft full of fluent padding | Which paragraphs could disappear without losing a fact, image, instruction or emotional beat? |
 | A translation catalogue | Where did an obligation, exception or change of speaker slip through? Does the register fit? |
 | Competing products and test evidence | Does one design serve a particular user better? Does the verdict survive swapping the candidates? |
 | A playable scene and legal moves | What would a novice, explorer, cautious player or speedrunner choose next? |
 
-**Batch economics.** [Google bills shared input once per request and charges nothing for Decision 2 output tokens](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/). RoRubin shares context, removes exact duplicate questions and packs up to 1,000 judgements per request. In a [local packing test](tests/test_translation.py), 10,000 distinct questions fit ten requests at 98.2% of the configured byte budget. In a live French translation check, 18 judgements collapsed to 15 questions in one call consuming 1,115 input tokens.
+**Batch economics.** [Google bills shared input once per request and charges nothing for Decision 2 output tokens](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/). RoRubin shares context, removes exact duplicate questions and packs up to 1,000 judgements per Gemini request. In a [local packing test](tests/test_translation.py), 10,000 distinct questions fit ten requests at 98.2% of the configured byte budget. In a live French translation check, 18 judgements collapsed to 15 questions in one call consuming 1,115 input tokens.
 
 **What we measured.** In [60 synthetic comparisons](study/PAPER.md), Decision 2 chose the intended answer in both orders 56 times. Gemini 3.1 Flash-Lite did so 44 times with labelled outputs and zero times with a compact boolean array. The formats and rubrics differed. The experiment shows how a valid-looking batch can fail, and why RoRubin checks both orders.
 
@@ -79,9 +79,29 @@ The three parcel revisions should produce **blocked**, **review** and **candidat
 
 The same contract handles a kettle, a booking flow, a policy or a model response. A physical product needs measurements. An application needs a state adapter. No command can infer a product's quality from its name.
 
-### Editorial scope
+### Editorial intelligence
 
-The built-in rules cover English. They flag verbal padding, unearned absolutes, stock openings, repetition, low-information restatement and overloaded sentences. They never rewrite the source. A repeated line can be the point of a poem. Protect deliberate passages and check context. There is **no inference of machine authorship**. There is no defensible universal “slop percentage”.
+> While your concerns are valid, we should remember that every challenge is an opportunity.
+
+The reader reported a fault in a lift. Where did the fault go?
+
+```sh
+rorubin lint examples/editorial.txt
+rorubin critique examples/editorial.txt --deep --cache runs/editor
+```
+
+`lint` points to the exact words and asks an editorial question. `critique --deep` gives a decision model the full draft and 17 tests per paragraph, so it can look for the same habits without the familiar phrases.
+
+| Habit | What to look for |
+| --- | --- |
+| Waffle and pablum | Announcing the point, then substituting a comforting truism |
+| Claudisms and flattery | Performing candour, fascination or agreement before checking the premise |
+| Pooh-poohing | Acknowledging an objection, then ignoring its strongest evidence |
+| Hemming and hawing | Stacking hedges or declaring a draw without weighing the evidence |
+| Canned prose | Staged reversals, stock imagery, three-beat punchlines and manufactured profundity |
+| Evasion | Managerial abstractions, apologies without a responsible party, offers to keep talking |
+
+“The lift may need a new sensor if the fault returns” gives the reader a condition. “We could potentially consider taking appropriate steps” gives them very little. Keep the distinction. These English checks flag passages for review, leave the source intact and make no claim about who wrote it.
 
 ### Translation review
 

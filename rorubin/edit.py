@@ -5,6 +5,7 @@ from collections import Counter
 from .prose import review, WORD
 from .judge import encode
 from .batch import resolve
+from .editorial import cues
 
 # Broad pattern families: soft suspicions, never automatic edits.
 FRAMES = [
@@ -22,6 +23,7 @@ GUARDS = set(
 
 
 def second_pass(text, protected=()):
+    protected = tuple(protected)
     result = review(text, protected)
     out = result["findings"]
 
@@ -41,8 +43,16 @@ def second_pass(text, protected=()):
     from .prose import mask
 
     clean, ranges = mask(text, protected)
+    waffle = {}
+    for rule, a, b, question in cues(clean):
+        if not any(a < end and b > start for start, end in ranges):
+            add(rule, a, b, question)
+            if rule == "waffle":
+                waffle[a] = b
     for pattern in FRAMES:
         for m in re.finditer(pattern, clean, re.I):
+            if m.end() <= waffle.get(m.start(), -1):
+                continue
             if not any(m.start() < b and m.end() > a for a, b in ranges):
                 add(
                     "metadiscourse",

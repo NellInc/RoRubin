@@ -14,6 +14,8 @@ The score is the fraction of criterion weight passed. A required failure blocks 
 
 Use [the parcel fixture](examples/revisions.json) for a generator loop. Place required substrings in `keep`. A change to recognised quantities or caveats requires review even when the text is shorter. Optional judge comparisons are limited to unblocked candidates without detected changes to protected details. `critique` splits on blank lines, shares the draft once per batch and asks three short questions per paragraph. Use it on cleared passages. A model score indicates what to inspect, never a factual verification.
 
+Add `--deep` to `critique` for 14 additional editorial tests. The rubric and draft appear once per batch. Each paragraph receives 17 separate scores. Higher means stronger evidence of that problem. The ordinary three-test pass stays available for smaller contexts. Keep quotations and deliberate rhetorical effects in view when interpreting results. Local protection masks are specific to linting; the semantic pass receives the full draft.
+
 ## Translation
 
 ```sh
@@ -26,6 +28,47 @@ Set `from` and `to` to language tags. Supply `segments` with unique string `id`,
 Offline checks look for changes to quantities, common unit symbols, markup, placeholders, protected strings and terminology, plus inconsistent versions in the same context. A small restriction lexicon covers en, fr, es, de, it, pt, ja, zh and ar. Two narrower checks flag English prohibitions rendered as absence of obligation in French and exclusive age limits rendered as inclusive in Japanese. None of these rules constitutes full language support. Inflection, local number conventions, written-out numbers, unit conversions, legitimate directional marks and special template syntax need review.
 
 With a judge, each nonempty candidate receives separate meaning, coverage and register scores, except for explicitly unchanged verbatim segments. Scores at or above 0.65 prompt review. This is a triage setting. `no-signal` leaves the translation unverified. Use `--fail` to exit 1 on any review item. Original files are never changed.
+
+## Bring your own decision API
+
+All six model-assisted commands (`critique`, `panel`, `rank`, `revise`, `play`, `translate`) accept a portable adapter. Give each model, version and scoring configuration a distinct provider name. Adapt the service's output to **one yes score per question ID**. A yes can indicate a desirable move or a defect. Preserve that direction. A service returning ranked lists, free text or uncalibrated logits needs a meaningful conversion before use.
+
+### In process
+
+Pass a `DecisionAPI` as the library's `judge`. The following example expects your own client with a `score` method accepting shared context and an ID-to-question mapping. Replace its call and response mapping to match your service. An in-process adapter calls your client directly, so use only cleared material.
+
+```python
+from rorubin.providers import DecisionAPI
+from rorubin.judge import critique
+
+def review_draft(client, draft):
+    def decide(batch):
+        return client.score(context=batch["context"], questions=batch["questions"])
+
+    judge = DecisionAPI("house-editor:v3", decide, max_questions=64, max_bytes=48000)
+    return critique(draft, judge, deep=True)
+```
+
+### From any language
+
+```sh
+rorubin critique examples/editorial.txt --deep --provider house-editor:v3 \
+  --max-questions 64 --max-bytes 48000 --cache runs/house
+```
+
+The command exits 2 and prepares every missing request. The provider name identifies an adapter; it never routes text to a URL. For each reviewed file, submit its context and questions via your chosen client. Save the result beside the request, replacing `.request` with `.answer`, then rerun the same command. Example shapes:
+
+```json
+{"provider":"house-editor:v3","context":"Shared rubric and draft","questions":{"q0":"Does the reply dismiss evidence?","q1":"Does it acknowledge uncertainty?"}}
+```
+
+```json
+{"sha256":"<SHA-256 of the exact request bytes>","scores":{"q1":true,"q0":0.08}}
+```
+
+The [JavaScript bridge](examples/decide.mjs) takes a reviewed path, approved digest, expected provider and an async callback returning records shaped like `{id, score}`. It checks IDs before writing. Answers can arrive in any order. Missing, extra or duplicate file keys, wrong digests and scores outside [0,1] are errors. Reject duplicate IDs in your own client before constructing a dictionary. Hashes bind the files together; they do not prove who supplied the answers.
+
+Limits refer to the portable JSON envelope. Reserve room for your provider's request wrapper and enforce its token limits in the adapter. Set `max_questions=1` for single-question APIs. Use the [contract tests](tests/test_decisions.py) to check ordering, failure handling and duplicate fan-out before comparing providers. Thresholds need validation for each model and task.
 
 ## Judges
 
@@ -50,7 +93,7 @@ RoRubin collapses exact duplicate questions within one context, keeps their orig
 
 `rorubin.batch.stats(prompts, context)` returns counts, bytes and digests without a provider. Translation reports include this preview by default. In the [mixed-width test](tests/test_translation.py), 10,000 unique questions fit ten requests, using 98.2% of the byte budget. This measures packing efficiency on one fixture. Tokenisation, network throughput and model quality require separate measurements.
 
-To supply another judge, pass a function as `judge` to the library. It receives a dictionary with `input` and `questions` keyed by ID, each with `instructions`. Return a mapping from the same IDs to `{"noul": 0.8}` style records. Scores must be finite numbers in [0,1]. A score answers the specific question, so high can mean a defect or a desirable action. Check task direction. The local token model is intended only for action labels. Its example training set has four samples and ignores persona goals.
+For compatibility with the original Gemini-shaped interface, pass a plain function as `judge` to the library. It receives a dictionary with `input` and `questions` keyed by ID, each with `instructions`. Return a mapping from the same IDs to `{"noul": 0.8}` style records. Scores must be finite numbers in [0,1]. A score answers the specific question, so high can mean a defect or a desirable action. Check task direction. The local token model is intended only for action labels. Its example training set has four samples and ignores persona goals.
 
 ## Games and other interactive products
 
