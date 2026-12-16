@@ -58,20 +58,79 @@ def borderline(scores):
 
 
 def review(items, judge):
+    """Reproduce the original four-question profile."""
+    return _report(items, readings(items, judge))
+
+
+CHECKS = {
+    "hollow": "Does the line merely announce importance, promise change, call for balance, praise a relationship or state a truism, without saying what changes, why it matters or how? Count boilerplate even if it borrows technical nouns from the context. A short, specific claim or pointed aside is fine.",
+    "anchor": "Could a careful reader identify a particular consequence, mechanism, instruction, image, commitment, personal reaction or authorial turn of phrase that would be lost by deleting this line? Ignore empty talk of progress, possibility or transformation. Naming the subject alone earns nothing.",
+    "stock": "Would an editor replace this sentence with a margin note saying 'Such as?', 'How?' or 'So what?' because it just sounds important? Look for interchangeable stock phrases, empty evaluation, or verbal padding. Spare a concrete observation, an original thought or a vivid expression, however abrupt.",
+}
+
+
+def second_read(items, judge):
+    if not items:
+        return []
+    prompts = [
+        q + " " + encode({"context": x["context"], "text": x["text"]}).decode()
+        for x in items
+        for q in CHECKS.values()
+    ]
+    values = iter(resolve(prompts, BRIEF, judge))
+    return [{k: next(values) for k in CHECKS} for _ in items]
+
+
+def needs_check(scores):
+    return scores["padding"] >= 0.30 and scores["voice"] < 0.50
+
+
+def padding(scores):
+    return (
+        needs_check(scores)
+        and scores["anchor"] < 0.35
+        and (scores["stock"] >= 0.80 or scores["hollow"] >= 0.90)
+    )
+
+
+def review_essay(items, judge):
+    """Check borderline padding and look for a reason to spare the line."""
+    scores = readings(items, judge)
+    selected = [i for i, s in enumerate(scores) if needs_check(s)]
+    checks = second_read([items[i] for i in selected], judge)
+    for i, check in zip(selected, checks, strict=True):
+        scores[i].update(check)
+    return _report(items, scores, enhanced=True)
+
+
+def _report(items, results, enhanced=False):
     rows = []
-    for i, (item, scores) in enumerate(
-        zip(items, readings(items, judge), strict=True), 1
-    ):
+    for i, (item, scores) in enumerate(zip(items, results, strict=True), 1):
         triggers = verdict(scores, WATSON)
-        uncertain = borderline(scores)
+        limits = dict(WATSON)
+        if enhanced:
+            limits = dict(
+                gag=WATSON["gag"],
+                padding_screen=0.30,
+                voice_below=0.50,
+                anchor_below=0.35,
+                stock=0.80,
+                hollow=0.90,
+            )
+            triggers = [k for k in triggers if k != "padding"]
+            if padding(scores):
+                triggers.insert(0, "padding")
+        uncertain = not triggers and scores["padding"] >= 0.5
         defence = [k for k in ("advance", "voice") if scores[k] >= 0.5]
+        if scores.get("anchor", 0) >= 0.35:
+            defence.append("anchor")
         rows.append(
             dict(
                 item=i,
                 evidence=item,
                 profile="watson",
                 scores=scores,
-                thresholds=dict(WATSON),
+                thresholds=limits,
                 status="review"
                 if triggers
                 else "uncertain"

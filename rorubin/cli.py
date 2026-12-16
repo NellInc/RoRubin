@@ -104,7 +104,7 @@ def _main():
             taste_mode = c.add_mutually_exclusive_group()
             taste_mode.add_argument(
                 "--voice",
-                choices=["watson"],
+                choices=["watson", "watson-classic"],
                 help="Read the text as the next sentence of a personal essay.",
             )
             taste_mode.add_argument(
@@ -230,9 +230,9 @@ def _main():
         out = accessible(data)
     elif a.cmd == "taste":
         if a.voice:
-            from .voice import review as voice_review
+            from .voice import review as voice_review, review_essay
 
-            out = voice_review(data, judge)
+            out = (review_essay if a.voice == "watson" else voice_review)(data, judge)
         else:
             from .taste import assess
 

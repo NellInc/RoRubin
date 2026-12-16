@@ -1,0 +1,17 @@
+# Can we catch the filler without cutting the writer?
+
+## Design fixed before the larger run
+
+In the [earlier study](VOICE.md), one direct question about faults caught all 30 inserted platitudes. It objected to eleven published lines as well. The Watson profile spared nine of those eleven by count but missed seven platitudes. We now treat all the previous passages, including the former test set, as development data.
+
+Three new questions ask whether the line merely announces importance or change, what would disappear on deletion, and whether a reader would still need to ask “How?” or “So what?”. We chose the questions and cutoffs after inspecting the old scores. This is a targeted repair. In the new profile, if padding reaches 0.30 and individuality is below 0.50, ask all three together. Flag padding only if the deletion check finds little to preserve (anchor below 0.35) and either stock phrasing reaches 0.80 or the hollow claim score reaches 0.90. Leave the joke check at 0.20. Count only `review` as an objection. Report `uncertain` separately.
+
+**Test.** We selected [240 further published sentences](padding-panel.json) from 36 of Watson's essays dated before 2023. For each we wrote a single alternative intended as filler. The first 120 alternatives are generally short, the rest generally longer and more topical. The groups differ in subject as well as wording. Neither the study nor the assistant who prepared the cases can establish what Watson herself would cut. Some sentences that sound generic make useful transitions.
+
+All 240 published targets match an older capture of the site after markup removal and whitespace normalisation. So do 70 contexts. Both versions may contain edits made after first publication. We omitted headings marked up as headings, block quotations, figures, tables and editorial notes. The assistant chose the passages and wrote the alternatives with knowledge of the method. The sampling was purposive, with up to 18 passages per piece. The new targets differ from all previous targets. Twelve appeared inside previous contexts. Exclude those twelve pairs in a sensitivity check. Only two essays (23 pairs) were absent from the earlier study. Report these separately too.
+
+**Comparison.** Keep the earlier raw Gemini Decision 2 question about filler or forced humour at 0.25, and report 0.50 too. Reuse the first four scores for the original profile. Submit the new profile and raw question in alternating order over 16 groups of 30 cases. A sentence and its replacement always go in different requests. Both methods see the same passage and candidate, without a URL, case label, alternative or byline added. All candidates are public prose or synthetic examples.
+
+The target is to catch every replacement raw catches at 0.25 while challenging no more published sentences than the original profile. Count newly challenged sentences as well as totals. Report false alarms, missed replacements, overlap, input tokens and elapsed submission times. For differences in accuracy, resample 36 whole essays with replacement 10,000 times (seed 2704), dividing each draw by its own number of sentences. Development results are separate. Do not adjust the measured rule on this panel.
+
+The SHA-256 of all possible requests, with all candidates sent for the second read, is `358901ce55b8864c29c989b05c74fdae4f2561fd65cfe55bcc522aaed2be8000`. Only the candidates selected by the first pass get that read.
