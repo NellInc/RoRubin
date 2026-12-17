@@ -2,7 +2,7 @@
 
 ## What a winning playthrough, a shorter sentence and a high score can hide
 
-**RoRubin technical report 01 · December 2026 · Working paper · Revision 9**
+**RoRubin technical report 01 · December 2026 · Working paper · Revision 10**
 
 Copyright © 2026 Nell Watson. All rights reserved.
 
@@ -23,6 +23,8 @@ We then compared the software with human judgements of 320 real claim and citati
 On 400 edited headlines, a check for amusement and surprise caught 142 low-rated jokes, compared with 114 for a calibrated question about publication. Both flagged 61 of the 200 better-rated attempts. On 128 news summaries, the new check raised twelve fewer false alarms but missed eight more weak drafts.
 
 We also tested whether a checker could spare one writer’s idiosyncrasies while catching jokes inserted into her essays. RoRubin flagged 28 of 30 inserted jokes and two of 30 published sentences. The best single question by total correct decisions flagged 25 jokes and eleven published sentences. It caught all 30 filler lines. RoRubin missed seven.
+
+We tried to recover those seven lines without losing the writer’s voice. We recovered them all on the examples used to make the repair. On a further 320 pairs, the direct question still found more filler. The revised checker now shows readers where the two judgements disagree. On the final 80 pairs, reading those disagreements meant examining 30 more published sentences to recover 29 more examples of filler.
 
 ### 1. Question
 
@@ -334,6 +336,34 @@ Each method needed six batches on the main test. The profile used 43,242 input t
 
 **Whose taste?** The same assistant selected the passages, wrote the alternatives and designed the questions. The published sentences tell us what Watson once chose to run. We do not know which replacements she would actually reject. These examples test two specific editorial faults. They cannot identify a writer, establish machine authorship or measure how often these faults occur in ordinary drafts.
 
+### How much filler slips through?
+
+“Work itself is being transformed.” We wrote that line for the earlier test. The original profile let it through. It leaves the reader to supply the entire transformation.
+
+We added three questions. Does the line simply announce that something matters or is changing? Would the reader still need to ask “How?” or “So what?” What particular thought, image or expression would disappear if the line went? We chose the cutoffs using all the previous examples. We recovered all seven missed replacements without challenging another published line there.
+
+**A larger test.** We selected 240 more sentences in context from 36 essays, then wrote an alternative for each. The two versions appeared in separate requests. All published targets matched the older site capture. The same assistant selected the passages, wrote the replacements and developed the questions. The [protocol](PADDING.md) records what we fixed before each round. The numbers below count objections. A good result catches many replacements and challenges few published sentences.
+
+| Decision 2 method | Filler caught / 240 | Published flagged / 240 | Filler caught / 80 | Published flagged / 80 |
+| --- | ---: | ---: | ---: | ---: |
+| Direct question at 0.25 | 239 | 96 | 79 | 37 |
+| Direct question at 0.50 | 228 | 51 | 72 | 17 |
+| Original Watson profile | 177 | 26 | 43 | 7 |
+| Three extra questions, fixed at `c54c522` | 205 | 28 | 50 | 10 |
+| With contribution safeguard, fixed at `120d9f1` | 204 | 26 | 50 | 7 |
+
+The first revision caught 28 more replacements and questioned two more published sentences than the original profile. The totals conceal a change of mind: it spared six previously challenged sentences and objected to eight others. It missed 34 replacements the direct question at 0.25 caught. Only two essays were entirely new to the study. On their 23 pairs the first revision caught 22 replacements and challenged two published lines. The direct question caught 23 and challenged six.
+
+**A second chance for a sentence that contributes something.** After examining the 240 pairs, we tried several combinations of the scores. We kept a rule that spares a line when it advances the argument, unless the deletion check finds almost nothing specific to lose. The last row on the left shows the fit to those 240 pairs. Only the last two columns test that change on fresh examples.
+
+For this follow-up we chose 80 further passages from 14 of the same essays and wrote short replacements. The revised profile caught 50, including “The potential efficiencies are considerable.” It missed 30. The original and revised profiles each questioned seven published sentences. Three objections were new and three disappeared. Removing the 25 pairs whose published sentence appeared in earlier context leaves 55 pairs. The revised profile caught 36 replacements and questioned five originals, compared with 29 and five for the original profile.
+
+The best overall accuracy on the follow-up came from the direct question at 0.50: 135 correct decisions out of 160. The revised profile got 123 right and spared ten more published sentences. Its accuracy difference from that direct question was −7.50 percentage points (paired 95% interval: −10.78 to −2.00). Against the original profile the gain was 4.38 points (−3.77 to 13.24). We resampled whole essays 10,000 times. Fourteen essays give limited evidence about other subjects or writers.
+
+**What an editor has to read.** The software shows the direct question’s remaining objections at 0.25 under `disagree`. On the 80 pairs these were 29 replacements and 30 published sentences. On the 240 pairs they were 35 and 70. Reading both lists recovers every direct objection by construction, including every false alarm. Neither method objected to “Founders are quite entitled to ask what is in it for them.” We counted it as filler. A reader might reasonably keep it.
+
+The 480 main cases used 64,437 input tokens for the direct question, 247,908 for the original checks and 133,958 for the extra questions on 306 candidates. With the direct comparison enabled, that is 446,303 tokens across 48 requests. The 160 follow-up cases used 144,734 tokens across 24 requests. Summed submission times were 16.54 and 8.48 seconds respectively. These figures exclude development. The [results](padding-results.json) include each component separately.
+
 ### 7. Implications and limitations
 
 **An error in our own documentation.** We used to introduce the batching experiment this way:
@@ -355,6 +385,8 @@ Select the material before adjusting the methods. For each genre, use at least t
 Count the different faults reproduced in each game and how often the preferred edit loses a required fact. Secondary outcomes: task completion, behavioural diversity, replay drift, false positives on purposeful repetition, review time and cost per independently confirmed defect. Report paired differences and intervals clustered by environment or source document, never by repeated deterministic rollout. Publish model versions, prompt fingerprints and actual metered calls. Use a separate human panel to adjudicate contested trade-offs.
 
 ### Reproduction
+
+Run `python -m study.padding --check` to reproduce the [larger filler comparison](padding-results.json). Add `--sources DIRECTORY` to verify the prompts and map each response back to its passage using the [source instructions](PADDING.md).
 
 Run `python -m study.voice --check` to reproduce the [Watson profile results](voice-results.json) from the [scores](voice-scores.jsonl). The [protocol](VOICE.md) explains how to check the published passages, prompts and mapping of [original](voice-observations.jsonl) and [follow-up](voice-challenge.jsonl) responses with `--sources DIRECTORY`.
 

@@ -1,0 +1,462 @@
+{
+  "pilot": {
+    "results": {
+      "published": {
+        "n": 45,
+        "flags": 2
+      },
+      "extra": {
+        "n": 15,
+        "flags": 0
+      },
+      "filler": {
+        "n": 45,
+        "flags": 45
+      },
+      "gag": {
+        "n": 45,
+        "flags": 42
+      }
+    },
+    "usage": {
+      "requests": 10,
+      "questions": 450,
+      "tokens": 63881,
+      "seconds": 4.02129
+    }
+  },
+  "larger": {
+    "pairs": 240,
+    "essays": 36,
+    "results": {
+      "raw": {
+        "published": 96,
+        "caught": 239,
+        "missed": 1,
+        "correct": 383,
+        "raw_only_filler": 0,
+        "newly_flagged_original": 70
+      },
+      "raw_half": {
+        "published": 51,
+        "caught": 228,
+        "missed": 12,
+        "correct": 417,
+        "raw_only_filler": 11,
+        "newly_flagged_original": 29
+      },
+      "classic": {
+        "published": 26,
+        "caught": 177,
+        "missed": 63,
+        "correct": 391,
+        "raw_only_filler": 62,
+        "newly_flagged_original": 0
+      },
+      "frozen": {
+        "published": 28,
+        "caught": 205,
+        "missed": 35,
+        "correct": 417,
+        "raw_only_filler": 34,
+        "newly_flagged_original": 8
+      },
+      "watson": {
+        "published": 26,
+        "caught": 204,
+        "missed": 36,
+        "correct": 418,
+        "raw_only_filler": 35,
+        "newly_flagged_original": 6
+      },
+      "disagree": {
+        "filler": 35,
+        "published": 70
+      },
+      "uncertain": {
+        "filler": 0,
+        "published": 3
+      }
+    },
+    "novel_targets": {
+      "raw": {
+        "published": 93,
+        "caught": 227,
+        "missed": 1,
+        "correct": 362,
+        "raw_only_filler": 0,
+        "newly_flagged_original": 67
+      },
+      "raw_half": {
+        "published": 48,
+        "caught": 217,
+        "missed": 11,
+        "correct": 397,
+        "raw_only_filler": 10,
+        "newly_flagged_original": 26
+      },
+      "classic": {
+        "published": 26,
+        "caught": 168,
+        "missed": 60,
+        "correct": 370,
+        "raw_only_filler": 59,
+        "newly_flagged_original": 0
+      },
+      "frozen": {
+        "published": 28,
+        "caught": 194,
+        "missed": 34,
+        "correct": 394,
+        "raw_only_filler": 33,
+        "newly_flagged_original": 8
+      },
+      "watson": {
+        "published": 26,
+        "caught": 193,
+        "missed": 35,
+        "correct": 395,
+        "raw_only_filler": 34,
+        "newly_flagged_original": 6
+      },
+      "disagree": {
+        "filler": 34,
+        "published": 67
+      },
+      "uncertain": {
+        "filler": 0,
+        "published": 3
+      }
+    },
+    "novel_pairs": 228,
+    "gain_pp": {
+      "raw": [
+        7.29,
+        4.1,
+        10.48
+      ],
+      "raw_half": [
+        0.21,
+        -2.87,
+        2.95
+      ],
+      "classic": [
+        5.62,
+        2.25,
+        9.19
+      ]
+    },
+    "usage": {
+      "raw": {
+        "requests": 16,
+        "questions": 480,
+        "tokens": 64437,
+        "seconds": 4.58595
+      },
+      "classic": {
+        "requests": 16,
+        "questions": 1920,
+        "tokens": 247908,
+        "seconds": 6.63518
+      },
+      "second": {
+        "requests": 16,
+        "questions": 918,
+        "tokens": 133958,
+        "seconds": 5.31574
+      }
+    },
+    "new_essays": {
+      "raw": {
+        "published": 6,
+        "caught": 23,
+        "missed": 0,
+        "correct": 40,
+        "raw_only_filler": 0,
+        "newly_flagged_original": 6
+      },
+      "raw_half": {
+        "published": 3,
+        "caught": 23,
+        "missed": 0,
+        "correct": 43,
+        "raw_only_filler": 0,
+        "newly_flagged_original": 3
+      },
+      "classic": {
+        "published": 0,
+        "caught": 17,
+        "missed": 6,
+        "correct": 40,
+        "raw_only_filler": 6,
+        "newly_flagged_original": 0
+      },
+      "frozen": {
+        "published": 2,
+        "caught": 22,
+        "missed": 1,
+        "correct": 43,
+        "raw_only_filler": 1,
+        "newly_flagged_original": 2
+      },
+      "watson": {
+        "published": 1,
+        "caught": 22,
+        "missed": 1,
+        "correct": 44,
+        "raw_only_filler": 1,
+        "newly_flagged_original": 1
+      },
+      "disagree": {
+        "filler": 1,
+        "published": 5
+      },
+      "uncertain": {
+        "filler": 0,
+        "published": 0
+      }
+    },
+    "short": {
+      "raw": {
+        "published": 58,
+        "caught": 120,
+        "missed": 0,
+        "correct": 182,
+        "raw_only_filler": 0,
+        "newly_flagged_original": 38
+      },
+      "raw_half": {
+        "published": 34,
+        "caught": 112,
+        "missed": 8,
+        "correct": 198,
+        "raw_only_filler": 8,
+        "newly_flagged_original": 17
+      },
+      "classic": {
+        "published": 20,
+        "caught": 92,
+        "missed": 28,
+        "correct": 192,
+        "raw_only_filler": 28,
+        "newly_flagged_original": 0
+      },
+      "frozen": {
+        "published": 19,
+        "caught": 97,
+        "missed": 23,
+        "correct": 198,
+        "raw_only_filler": 23,
+        "newly_flagged_original": 5
+      },
+      "watson": {
+        "published": 18,
+        "caught": 97,
+        "missed": 23,
+        "correct": 199,
+        "raw_only_filler": 23,
+        "newly_flagged_original": 4
+      },
+      "disagree": {
+        "filler": 23,
+        "published": 40
+      },
+      "uncertain": {
+        "filler": 0,
+        "published": 3
+      }
+    },
+    "long": {
+      "raw": {
+        "published": 38,
+        "caught": 119,
+        "missed": 1,
+        "correct": 201,
+        "raw_only_filler": 0,
+        "newly_flagged_original": 32
+      },
+      "raw_half": {
+        "published": 17,
+        "caught": 116,
+        "missed": 4,
+        "correct": 219,
+        "raw_only_filler": 3,
+        "newly_flagged_original": 12
+      },
+      "classic": {
+        "published": 6,
+        "caught": 85,
+        "missed": 35,
+        "correct": 199,
+        "raw_only_filler": 34,
+        "newly_flagged_original": 0
+      },
+      "frozen": {
+        "published": 9,
+        "caught": 108,
+        "missed": 12,
+        "correct": 219,
+        "raw_only_filler": 11,
+        "newly_flagged_original": 3
+      },
+      "watson": {
+        "published": 8,
+        "caught": 107,
+        "missed": 13,
+        "correct": 219,
+        "raw_only_filler": 12,
+        "newly_flagged_original": 2
+      },
+      "disagree": {
+        "filler": 12,
+        "published": 30
+      },
+      "uncertain": {
+        "filler": 0,
+        "published": 0
+      }
+    }
+  },
+  "confirm": {
+    "pairs": 80,
+    "essays": 14,
+    "results": {
+      "raw": {
+        "published": 37,
+        "caught": 79,
+        "missed": 1,
+        "correct": 122,
+        "raw_only_filler": 0,
+        "newly_flagged_original": 30
+      },
+      "raw_half": {
+        "published": 17,
+        "caught": 72,
+        "missed": 8,
+        "correct": 135,
+        "raw_only_filler": 7,
+        "newly_flagged_original": 10
+      },
+      "classic": {
+        "published": 7,
+        "caught": 43,
+        "missed": 37,
+        "correct": 116,
+        "raw_only_filler": 36,
+        "newly_flagged_original": 0
+      },
+      "frozen": {
+        "published": 10,
+        "caught": 50,
+        "missed": 30,
+        "correct": 120,
+        "raw_only_filler": 29,
+        "newly_flagged_original": 5
+      },
+      "watson": {
+        "published": 7,
+        "caught": 50,
+        "missed": 30,
+        "correct": 123,
+        "raw_only_filler": 29,
+        "newly_flagged_original": 3
+      },
+      "disagree": {
+        "filler": 29,
+        "published": 30
+      },
+      "uncertain": {
+        "filler": 0,
+        "published": 2
+      }
+    },
+    "novel_targets": {
+      "raw": {
+        "published": 25,
+        "caught": 54,
+        "missed": 1,
+        "correct": 84,
+        "raw_only_filler": 0,
+        "newly_flagged_original": 20
+      },
+      "raw_half": {
+        "published": 13,
+        "caught": 47,
+        "missed": 8,
+        "correct": 89,
+        "raw_only_filler": 7,
+        "newly_flagged_original": 8
+      },
+      "classic": {
+        "published": 5,
+        "caught": 29,
+        "missed": 26,
+        "correct": 79,
+        "raw_only_filler": 25,
+        "newly_flagged_original": 0
+      },
+      "frozen": {
+        "published": 7,
+        "caught": 36,
+        "missed": 19,
+        "correct": 84,
+        "raw_only_filler": 18,
+        "newly_flagged_original": 4
+      },
+      "watson": {
+        "published": 5,
+        "caught": 36,
+        "missed": 19,
+        "correct": 86,
+        "raw_only_filler": 18,
+        "newly_flagged_original": 2
+      },
+      "disagree": {
+        "filler": 18,
+        "published": 20
+      },
+      "uncertain": {
+        "filler": 0,
+        "published": 2
+      }
+    },
+    "novel_pairs": 55,
+    "gain_pp": {
+      "raw": [
+        0.62,
+        -6.25,
+        6.92
+      ],
+      "raw_half": [
+        -7.5,
+        -10.78,
+        -2.0
+      ],
+      "classic": [
+        4.38,
+        -3.77,
+        13.24
+      ]
+    },
+    "usage": {
+      "raw": {
+        "requests": 8,
+        "questions": 160,
+        "tokens": 20566,
+        "seconds": 2.1522
+      },
+      "classic": {
+        "requests": 8,
+        "questions": 640,
+        "tokens": 78464,
+        "seconds": 3.44282
+      },
+      "second": {
+        "requests": 8,
+        "questions": 327,
+        "tokens": 45704,
+        "seconds": 2.88394
+      }
+    }
+  }
+}

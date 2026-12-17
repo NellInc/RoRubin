@@ -71,13 +71,15 @@ For a more selective read, try `--bar 0.70` or `bar=0.70` in Python. Raising the
 
 #### Watson essay profile
 
-Run `rorubin taste examples/essay.json --voice watson --cache runs/watson` or call `rorubin.voice.review(items, judge)`. Put the preceding passage in `context` and one proposed next sentence in `text`. Use the [same three fields](examples/essay.json) for every item. The judge sees neither `kind` nor the profile name. Both kinds get all four questions. Omit `--bar` because this profile uses separate cutoffs.
+Run `rorubin taste examples/essay.json --voice watson --cache runs/watson` or call `rorubin.voice.review_essay(items, judge)`. Put the preceding passage in `context` and one proposed next sentence in `text`. Use the [same three fields](examples/essay.json) for every item. The judge sees neither `kind` nor the profile name. Omit `--bar`. With a file cache, submit each requested batch and rerun until you get the report.
 
-* `review`: the padding score reaches 0.75 or the detachable joke score reaches 0.20. Check `triggers` for the reason and `questions` for what to ask before cutting.
-* `uncertain`: neither test triggered, but padding reached 0.50. This optional second look was added after the experiment. The benchmark counts only `review` as a flag.
-* `no-signal`: neither warning applies. The piece may still need work.
+* Read `review` first. Check `triggers` for padding or a detachable joke, then `counterevidence` for a reason to keep the line.
+* Read `disagree` to see the remaining objections from the direct question. The profile found insufficient evidence to recommend a cut. `direct.flag` records every direct objection, including those already in `review`.
+* `uncertain` means neither objected, but the first padding score reached 0.50. Everything else gets `no-signal`. Nothing is rewritten or deleted.
 
-For either warning, `counterevidence` lists signs that the line adds something (`advance`) or sounds distinctive (`voice`), each at 0.50 or above. A joke can be distinctive and still get in the way. Nothing is deleted. The [cutoffs](study/VOICE.md) come from Gemini Decision 2. Check them on your own material before using another judge. The scores cannot establish who wrote a passage.
+The first four questions cover contribution, individuality, padding and jokes. A joke score of 0.20 triggers review. When padding reaches 0.30 and individuality is below 0.50, three more questions check for hollow claims, stock phrasing and specific details worth keeping. The [study](study/PADDING.md) gives the exact decision rule. The cutoffs come from Gemini Decision 2. Recheck them before changing judges.
+
+The direct question runs once per distinct passage in a separate batch. In Python, `crosscheck=False` skips it and disables `disagree`. For the original four questions and verdicts, use `--voice watson-classic` or `rorubin.voice.review(items, judge)`.
 
 ### The B\*llocks Test
 

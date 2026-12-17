@@ -18,7 +18,7 @@ from rorubin.voice import (
     add_opinion,
     DIRECT,
 )
-from .focus import ROOT, replay
+from .focus import ROOT
 from .voice import CHALLENGE, groups, load, material, reconstruct
 
 
@@ -146,3 +146,174 @@ def decisions(row):
         "Lost disagreement",
     )
     return flags
+
+
+PINS = {
+    "pilot": "e510251b21f50d95df9a32604e5d0d93397c6e2d86b644ebfc4a325ea5f6938f",
+    "larger": "296847d39636e2a45fff6d52753d446cae21bcdfc224e8fb39aa072fdd25d971",
+    "confirm": "0816db6fa49f4b4df422a8ff7c25572de676cb7b5f217e1bf5a78aa3662f0783",
+    "observations": "3fe802968f555e1eddf74d770d2b3e47f666aaa629911cfe5eb3a46cfcc74f5f",
+}
+REQUESTS = [
+    "e3cb4fe7da14e9b04084a30b84627d766ce7ba4ebb2d4fcb64085d95a9192ea4",
+    "12bb006345c54053fec79242982b41e855cc638e26c471f61222ef487b60caa6",
+    "8df66aed3647a0879be8c3aebdda1353028ff6a8e55751e487981502a112a616",
+]
+
+
+def counts(rows):
+    outputs = {}
+    checks = [decisions(r) for r in rows]
+    for method in checks[0]:
+        flags = [d[method] for d in checks]
+        published = sum(f and not r["altered"] for f, r in zip(flags, rows))
+        caught = sum(f and r["altered"] for f, r in zip(flags, rows))
+        outputs[method] = dict(
+            published=published,
+            caught=caught,
+            missed=len(rows) // 2 - caught,
+            correct=len(rows) // 2 - published + caught,
+            raw_only_filler=sum(
+                not d[method] and d["raw"] and r["altered"]
+                for r, d in zip(rows, checks)
+            ),
+            newly_flagged_original=sum(
+                d[method] and not d["classic"] and not r["altered"]
+                for r, d in zip(rows, checks)
+            ),
+        )
+    outputs["disagree"] = {
+        k: sum(r["status"] == "disagree" and r["altered"] == v for r in rows)
+        for k, v in [("filler", True), ("published", False)]
+    }
+    outputs["uncertain"] = {
+        k: sum(r["status"] == "uncertain" and r["altered"] == v for r in rows)
+        for k, v in [("filler", True), ("published", False)]
+    }
+    return outputs
+
+
+def gains(rows, refs, method):
+    import random
+
+    by_essay = {}
+    for r in rows:
+        d = decisions(r)
+        block = by_essay.setdefault(refs[r["index"]]["path"], [0, 0])
+        block[0] += 1
+        block[1] += int(d["watson"] == r["altered"]) - int(d[method] == r["altered"])
+
+    def difference(sample):
+        return sum(b for _, b in sample) * 100 / sum(a for a, _ in sample)
+
+    rng = random.Random(2704)
+    blocks = list(by_essay.values())
+    draws = sorted(difference(rng.choices(blocks, k=len(blocks))) for _ in range(10000))
+    return [round(x, 2) for x in (difference(blocks), draws[249], draws[9749])]
+
+
+def measure(records, arm):
+    batch = [r for r in records if r["_arm"] == arm]
+    return dict(
+        requests=len(batch),
+        questions=sum(len(r["values"]) for r in batch),
+        tokens=sum(r["tokens"] for r in batch),
+        seconds=round(sum(r["seconds"] for r in batch), 5),
+    )
+
+
+def summary(folder=None):
+    from .taste import checked
+    from .voice import PINS as old_pins
+
+    for name, pin in PINS.items():
+        require(
+            sha256((ROOT / f"padding-{name}.jsonl").read_bytes()).hexdigest() == pin,
+            "Changed " + name,
+        )
+    for name in ("voice-scores.jsonl", "voice-panel.json"):
+        require(
+            sha256((ROOT / name).read_bytes()).hexdigest() == old_pins[name],
+            "Changed old data",
+        )
+    records = load("padding-observations.jsonl")
+    require(len(records) == 82, "Incomplete responses")
+    result = {}
+    original = {r["path"] for r in json.loads((ROOT / "voice-panel.json").read_text())}
+    for j, (name, batch) in enumerate(
+        [("pilot", records[:10]), ("larger", records[10:58]), ("confirm", records[58:])]
+    ):
+        rows = load("padding-" + name + ".jsonl")
+        follow = j == 2
+        if folder:
+            actual = checked(
+                batch,
+                lambda send: calibration(folder, send)
+                if j == 0
+                else evaluate(folder, send, follow),
+                REQUESTS[j],
+            )
+            require(actual == rows, "Score mapping changed")
+        if not j:
+            old = load("voice-scores.jsonl")
+            development = {}
+            for tag in ("published", "extra", "filler", "gag"):
+                group = [
+                    {**r["voice"], **s}
+                    for r, s in zip(old, rows, strict=True)
+                    if r["tag"] == tag
+                ]
+                development[tag] = dict(
+                    n=len(group),
+                    flags=sum(padding(s) or s["gag"] >= WATSON["gag"] for s in group),
+                )
+            result[name] = dict(results=development, usage=measure(batch, "check"))
+            continue
+        refs = panel(follow)
+        require(
+            [(r["index"], r["altered"]) for r in rows]
+            == [pair for group in batches(follow) for pair in group],
+            "Changed order",
+        )
+        require(
+            [r["_arm"] for r in batch]
+            == ["classic", "second", "raw", "raw", "classic", "second"]
+            * (len(batch) // 6),
+            "Changed method order",
+        )
+        clean = [r for r in rows if not refs[r["index"]]["earlier_context"]]
+        out = dict(
+            pairs=len(refs),
+            essays=len({r["path"] for r in refs}),
+            results=counts(rows),
+            novel_targets=counts(clean),
+            novel_pairs=len(clean) // 2,
+            gain_pp={m: gains(rows, refs, m) for m in ("raw", "raw_half", "classic")},
+            usage={arm: measure(batch, arm) for arm in ("raw", "classic", "second")},
+        )
+        if not follow:
+            out["new_essays"] = counts(
+                [r for r in rows if refs[r["index"]]["path"] not in original]
+            )
+            out["short"] = counts([r for r in rows if r["index"] < 120])
+            out["long"] = counts([r for r in rows if r["index"] >= 120])
+        result[name] = out
+    return result
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--sources", type=Path)
+    args = parser.parse_args()
+    result = summary(args.sources)
+    if args.check:
+        require(
+            result == json.loads((ROOT / "padding-results.json").read_text()),
+            "Changed results",
+        )
+        print("Verified filler checks, disagreements, paired intervals and usage.")
+    else:
+        print(json.dumps(result, indent=2))

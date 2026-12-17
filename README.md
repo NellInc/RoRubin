@@ -87,7 +87,9 @@ Cut the stopwatch. The timetable makes the point.
 
 Try `rorubin taste examples/essay.json --voice watson --cache runs/watson`. The [Watson profile](INTERFACES.md#watson-essay-profile) checks for tacked-on jokes and interchangeable prose. It also shows what you might lose by cutting the line.
 
-We calibrated on 15 of Nell Watson’s essays published before 2023. On [30 other essays](study/PAPER.md#calibrating-to-one-writer), it flagged 28 of 30 jokes and 23 of 30 filler lines we wrote for the test. It also questioned two of Watson’s own sentences.
+We calibrated the [original profile](study/PAPER.md#calibrating-to-one-writer) on 15 essays Nell Watson published before 2023. It caught 28 of 30 jokes we inserted into other essays. It also questioned two of Watson’s sentences.
+
+The new version asks what the reader would lose if you cut a line. On [80 fresh pairs](study/PAPER.md#how-much-filler-slips-through), it caught 50 filler lines against the original profile’s 43. Both questioned seven published lines. To see everything the direct question caught, read `disagree` after `review`. That meant reading 59 more sentences to find 29 more examples of filler.
 
 ### The B\*llocks Test
 
